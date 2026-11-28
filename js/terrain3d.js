@@ -248,7 +248,7 @@ const t3w=t3m.querySelector('#t3w'),t3l=t3m.querySelector('#t3l'),t3f=t3m.queryS
 function t3Prog(p){const v=Math.max(0,Math.min(100,Math.round(p*100)));t3f.style.width=v+'%';t3p.textContent=v+'%'}
 function t3Show(mode){t3m.hidden=false;t3w.hidden=mode!=='warn';t3l.hidden=mode!=='load'}
 function t3Hide(){t3m.hidden=true}
-function startLoad3D(after){if(TI0){t3Hide();after();return}t3Prog(0);t3Show('load');loadT(t3Prog,()=>{t3Prog(1);setTimeout(()=>{t3Hide();after()},160)},true)}
+function startLoad3D(after,label){t3l.querySelector('b').textContent=label||'กำลังเตรียม 3D…';if(TI0){t3Hide();after();return}t3Prog(0);t3Show('load');loadT(t3Prog,()=>{t3Prog(1);setTimeout(()=>{t3Hide();after()},160)},true)}
 function req3D(){const on=!(T.phT>.5&&T.on);if(!on){set3D(false);return}
  const go=()=>startLoad3D(()=>set3D(true));
  let skip=false;try{skip=localStorage.getItem('t3skip')==='1'}catch(_){}
@@ -259,4 +259,5 @@ function req3D(){const on=!(T.phT>.5&&T.on);if(!on){set3D(false);return}
 fitCanvas();addEventListener('resize',()=>{fitCanvas();need()});
 const _upd=upd;upd=function(){const r=_upd.apply(this,arguments);if(T.on)bump();need();return r};
 if(T.on&&!TI0){t3Prog(0);t3Show('load');loadT(t3Prog,()=>{t3Hide();need()},true)}applyMode();if(T.on)need();
+window.tpAPI={NX,NY,GS,VX,LM,DC,cellSurf,MAXH,ready:()=>TI0,get HV(){return HV},ensure:(cb,label)=>{if(TI0){cb();return}startLoad3D(cb,label)}};
 })();
