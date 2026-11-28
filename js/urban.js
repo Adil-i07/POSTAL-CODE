@@ -1,4 +1,5 @@
 /* ================= Urban Plan · ผังเมืองปัจจุบัน =================
+ * แถบควบคุมอยู่ในแผงล่างเดิม (#hd) · แสดงไอคอน และข้อความเฉพาะโหมดที่กด
  * โหมด: โซนการใช้ที่ดิน · ความหนาแน่น · เสี่ยงน้ำท่วม · การไหลของน้ำ
  * คำนวณจากข้อมูลบนแผนที่: สถานที่ (Map Places) + ถนน + แม่น้ำ/คลอง/พื้นที่น้ำ/ภูเขา + ความสูง/พื้นผิวภูมิประเทศ
  * พื้นที่ว่าง (นอกเขตแผ่นดิน) = ทะเล
@@ -8,14 +9,14 @@ const NAME={zone:'โซนการใช้ที่ดิน',dens:'ควา
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const ramp=(st,t)=>{t=Math.max(0,Math.min(1,t));const n=st.length-1,x=t*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=st[i],b=st[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
 /* ----- สีโซน ----- */
-const ZN=[['res','ที่อยู่อาศัย','#ffb347'],['com','พาณิชยกรรม / บริการ','#ef5350'],['inst','สถาบัน · ราชการ · การศึกษา · การแพทย์ · ศาสนา','#4a90e2'],['rec','สวน · นันทนาการ · ธรรมชาติ','#5cc46a'],
- ['agri','พื้นที่ว่าง / เกษตรกรรม','#dcefc4'],['beach','ชายหาด / ทราย','#f3e3b3'],['mtn','ภูเขา / พื้นที่อนุรักษ์','#9a8c7a'],['snow','ภูเขาหิมะ','#f4f8ff'],['water','แหล่งน้ำ (แม่น้ำ คลอง อ่างเก็บน้ำ)','#5aa9e6'],['sea','ทะเล (พื้นที่ว่างนอกแผ่นดิน)','#2b6cb0']];
+const ZN=[['res','ที่อยู่อาศัย','#ffb347'],['com','พาณิชยกรรม','#ef5350'],['inst','สถาบัน/ราชการ','#4a90e2'],['rec','สวน/ธรรมชาติ','#5cc46a'],
+ ['agri','พื้นที่ว่าง/เกษตร','#dcefc4'],['beach','ชายหาด','#f3e3b3'],['mtn','ภูเขา','#9a8c7a'],['snow','ภูเขาหิมะ','#f4f8ff'],['water','แหล่งน้ำ','#5aa9e6'],['sea','ทะเล','#2b6cb0']];
 const ZI={};ZN.forEach((z,i)=>ZI[z[0]]=i);
 const DEN=[['ว่างมาก',.08,'#f2f7e6'],['ต่ำ',.25,'#fee391'],['ปานกลาง',.5,'#fec44f'],['สูง',.8,'#fb6a4a'],['สูงมาก',9,'#a50f15']];
 const DRAMP=['#f2f7e6','#fee391','#fec44f','#fb6a4a','#a50f15'].map(hex);
 const FLD=[['ปลอดภัย',.18,'#7bd88f'],['ต่ำ',.32,'#d4e86a'],['ปานกลาง',.5,'#ffd23f'],['สูง',.72,'#fb8c3a'],['สูงมาก',9,'#e0242b']];
 const FRAMP=['#7bd88f','#d4e86a','#ffd23f','#fb8c3a','#e0242b'].map(hex);
-const FLW=[['นิ่ง / น้ำขัง',.05,'#d6ecff'],['ไหลช้า',.22,'#6ec5e9'],['ปานกลาง',.5,'#3ba99c'],['เร็ว',.8,'#f2a33a'],['เร็วมาก (ภูเขาชัน)',9,'#d7263d']];
+const FLW=[['นิ่ง / น้ำขัง',.05,'#d6ecff'],['ไหลช้า',.22,'#6ec5e9'],['ปานกลาง',.5,'#3ba99c'],['เร็ว',.8,'#f2a33a'],['เร็วมาก',9,'#d7263d']];
 const WRAMP=['#d6ecff','#6ec5e9','#3ba99c','#f2a33a','#d7263d'].map(hex);
 const cls=(L,v)=>{for(let i=0;i<L.length;i++)if(v<L[i][1])return i;return L.length-1};
 const DIRS=['ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ','เหนือ','ตะวันออกเฉียงเหนือ'];
@@ -62,15 +63,17 @@ function build(){const A=tp(),{NX,NY,GS,LM,DC,HV,VX}=A,N=NX*NY;
   if((mt[c]||s===6||s===5)&&T<p95*.35){zone[c]=s===5?ZI.snow:ZI.mtn;continue}
   if(T<thr){zone[c]=(s===2||s===3)?ZI.beach:ZI.agri;continue}
   let b='res',bv=gR[c];if(gC[c]>bv){b='com';bv=gC[c]}if(gI[c]>bv){b='inst';bv=gI[c]}if(gE[c]>bv){b='rec';bv=gE[c]}zone[c]=ZI[b]}
- /* เสี่ยงน้ำท่วม */
+ /* การไหลของน้ำ */
+ const es=Float32Array.from(elev);blur(es,NX,NY,1);const slp=new Float32Array(N),vn=new Float32Array(N),ux=new Float32Array(N),uy=new Float32Array(N),raw=new Float32Array(N),vv=[];
+ for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){const c=y*NX+x;if(!LM[c])continue;const gx=(es[c+1]-es[c-1])/2,gy=(es[c+NX]-es[c-NX])/2,sl=Math.hypot(gx,gy);
+  const m=surf[c]===5?.3:(mt[c]||surf[c]===6)?1.6:(surf[c]===2||surf[c]===3)?.7:1;slp[c]=sl;raw[c]=sl*m;if(sl>1e-6){ux[c]=-gx/sl;uy[c]=-gy/sl}if(!water[c])vv.push(raw[c])}
+ const pv=pct(vv,.95)||1e-3;for(let c=0;c<N;c++)vn[c]=Math.min(1.5,raw[c]/pv);
+ /* เสี่ยงน้ำท่วม: ใกล้แม่น้ำ/คลอง/อ่างเก็บน้ำ/ทะเล = ระบายน้ำได้ → ปลอดภัย · พื้นโล่งราบต่ำที่อยู่ห่างจากแหล่งน้ำมาก = น้ำขัง/ระบายไม่ทัน → เสี่ยง */
+ const sv=[];for(let c=0;c<N;c+=2)if(LM[c]&&!water[c])sv.push(slp[c]);const sp95=pct(sv,.95)||1e-3;
  const ev=[];for(let c=0;c<N;c+=3)if(LM[c]&&!water[c])ev.push(elev[c]);ev.sort((a,b)=>a-b);const e10=ev[Math.floor(ev.length*.1)]||0,e60=ev[Math.floor(ev.length*.6)]||.3,span=Math.max(.05,e60-e10);
  const risk=new Float32Array(N);
- for(let c=0;c<N;c++){if(!LM[c]||water[c])continue;const low=Math.max(0,Math.min(1,1-(elev[c]-e10)/span)),prox=Math.exp(-wdist[c]/36);let r=.62*prox+.38*low*(.35+.65*Math.max(prox,.25));if(mt[c]||surf[c]===5||surf[c]===6)r*=.25;risk[c]=Math.max(0,Math.min(1,r))}
- /* การไหลของน้ำ */
- const es=Float32Array.from(elev);blur(es,NX,NY,1);const vn=new Float32Array(N),ux=new Float32Array(N),uy=new Float32Array(N),raw=new Float32Array(N),vv=[];
- for(let y=1;y<NY-1;y++)for(let x=1;x<NX-1;x++){const c=y*NX+x;if(!LM[c])continue;const gx=(es[c+1]-es[c-1])/2,gy=(es[c+NX]-es[c-NX])/2,sl=Math.hypot(gx,gy);
-  const m=surf[c]===5?.3:(mt[c]||surf[c]===6)?1.6:(surf[c]===2||surf[c]===3)?.7:1;raw[c]=sl*m;if(sl>1e-6){ux[c]=-gx/sl;uy[c]=-gy/sl}if(!water[c])vv.push(raw[c])}
- const pv=pct(vv,.95)||1e-3;for(let c=0;c<N;c++)vn[c]=Math.min(1.5,raw[c]/pv);
+ for(let c=0;c<N;c++){if(!LM[c]||water[c])continue;const far=1-Math.exp(-Math.min(wdist[c],1e5)/70),low=Math.max(0,Math.min(1,1-(elev[c]-e10)/span)),flat=Math.max(0,1-slp[c]/(sp95*.35));
+  let r=(.55*far+.25*low+.2*flat)*(.2+.8*far);if(mt[c]||surf[c]===5||surf[c]===6)r*=.25;risk[c]=Math.max(0,Math.min(1,r))}
  return{NX,NY,GS,N,LM,elev,surf,water,mt,wdist,gD,p95,zone,risk,vn,ux,uy,gR,gC,gI,gE,sig:sigNow()}}
 /* ---------- สร้างรูปพื้นผิว ---------- */
 function paint(m){const f=F,{NX,NY,N}=f,id=new ImageData(NX,NY),d=id.data;
@@ -110,21 +113,22 @@ function setMode(m){
   if(!F||F.sig!==sigNow())recompute();else{if(!IMG[m])IMG[m]=paint(m);drawPl();legend()}};
  if(A.ready())go();else A.ensure(go,'กำลังเตรียมข้อมูลผังเมือง…')}
 function legend(){const p=$q('#upp');if(!p)return;p.querySelectorAll('[data-um]').forEach(b=>b.classList.toggle('a',b.dataset.um===mode));
- const L=$q('#upl'),sw=(c,t,o)=>`<div class="upr"><i style="background:${c}"></i><span>${t}</span>${o?`<small>${o}</small>`:''}</div>`;let h='',note='';
- if(mode==='zone'){h=ZN.map(z=>sw(z[2],z[1])).join('');note='ความเข้มของสี = ความหนาแน่นของพื้นที่นั้น · แตะแผนที่เพื่อดูรายละเอียดแต่ละจุด'}
- else if(mode==='dens'){h=DEN.map(z=>sw(z[2],z[0])).join('');note='คำนวณจากจำนวน/ความสำคัญของสถานที่ และเส้นถนนรอบจุดนั้น'}
- else if(mode==='flood'){h=FLD.map(z=>sw(z[2],z[0])).join('')+sw('#5aa9e6','แหล่งน้ำ')+sw('#2b6cb0','ทะเล');note='เสี่ยงมาก = อยู่ใกล้แม่น้ำ/คลอง/อ่างเก็บน้ำ/ชายฝั่ง และเป็นที่ต่ำ · ไกลจากน้ำและอยู่สูง = ปลอดภัย'}
- else if(mode==='flow'){h=FLW.map(z=>sw(z[2],z[0])).join('')+sw('#e4f0fb','พื้นที่หิมะ','ไหลช้า (น้ำแข็ง/หิมะ)')+sw('#5aa9e6','แหล่งน้ำ');note='ลูกศร = ทิศที่น้ำไหลลงจากที่สูงสู่ที่ต่ำ · ภูเขาชันไหลเร็ว · พื้นที่หิมะไหลช้า · ทะเล = พื้นที่ว่างนอกแผ่นดิน'}
- else note='เลือกโหมดด้านบนเพื่อดูผังเมือง';
- L.innerHTML=h;$q('#upn').textContent=note}
+ const L=$q('#upl'),sw=(c,t)=>`<div class="upr"><i style="background:${c}"></i><span>${t}</span></div>`;let h='';
+ if(mode==='zone')h=ZN.map(z=>sw(z[2],z[1])).join('');
+ else if(mode==='dens')h=DEN.map(z=>sw(z[2],z[0])).join('');
+ else if(mode==='flood')h=FLD.map(z=>sw(z[2],z[0])).join('')+sw('#5aa9e6','แหล่งน้ำ')+sw('#2b6cb0','ทะเล');
+ else if(mode==='flow')h=FLW.map(z=>sw(z[2],z[0])).join('')+sw('#e4f0fb','หิมะ (ไหลช้า)')+sw('#5aa9e6','แหล่งน้ำ');
+ L.innerHTML=h;relayout()}
+function relayout(){try{geo();setSt(typeof st==='number'?st:0,1)}catch(_){}}
 window.upLegendHtml=()=>{if(!mode)return'';const L=$q('#upl');return`<div style="margin-top:12px"><b>${NAME[mode]}</b>${L?L.innerHTML.replace(/<i style="background:([^"]+)"><\/i>/g,'<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:$1;margin-right:6px;vertical-align:middle"></span>').replace(/<div class="upr">/g,'<div style="margin:3px 0;font-size:13px">'):''}</div>`};
 window.upIsOn=()=>!!mode;
-window.upToggle=()=>{const p=$q('#upp');if(!p)return;if(!p.hidden&&mode){close();return}p.hidden=false;setMode(mode||'zone')};
-function close(){const p=$q('#upp');if(p)p.hidden=true;$q('#upi').hidden=true;setMode('')}
+window.upToggle=()=>{const p=$q('#upp');if(!p)return;if(!p.hidden&&mode){close();return}p.hidden=false;relayout();setMode(mode||'zone')};
+function close(){const p=$q('#upp');if(p)p.hidden=true;$q('#upi').hidden=true;setMode('');relayout()}
 /* ---------- แผงควบคุม + การ์ดข้อมูลแต่ละจุด ---------- */
 const panel=document.createElement('div');panel.id='upp';panel.hidden=true;
-panel.innerHTML='<div class="uph"><b>ผังเมืองปัจจุบัน</b><button id="upx" aria-label="ปิด">✕</button></div><div class="upm"><button data-um="zone">🗺️ โซน</button><button data-um="dens">👥 หนาแน่น</button><button data-um="flood">🌊 น้ำท่วม</button><button data-um="flow">💧 การไหล</button></div><div id="upl" class="upl"></div><small id="upn"></small>';
-document.body.appendChild(panel);
+panel.innerHTML='<div id="upl" class="upl"></div><div class="upb"><button data-um="zone" title="โซนการใช้ที่ดิน"><span class="ic">🗺️</span><span class="tx">โซนการใช้ที่ดิน</span></button><button data-um="dens" title="ความหนาแน่น"><span class="ic">👥</span><span class="tx">ความหนาแน่น</span></button><button data-um="flood" title="เสี่ยงน้ำท่วม"><span class="ic">🌊</span><span class="tx">เสี่ยงน้ำท่วม</span></button><button data-um="flow" title="การไหลของน้ำ"><span class="ic">💧</span><span class="tx">การไหลของน้ำ</span></button><button id="upx" title="ปิด">✕</button></div>';
+(document.getElementById('hd')||document.body).appendChild(panel);
+
 const card=document.createElement('div');card.id='upi';card.hidden=true;document.body.appendChild(card);
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='upx')close();else if(b.dataset.um)setMode(b.dataset.um)});
 card.addEventListener('click',e=>{if(e.target.closest('button'))card.hidden=true});
@@ -134,7 +138,7 @@ function info(w){if(!F)return;const f=F,cx=(w[0]/f.GS)|0,cy=(w[1]/f.GS)|0;if(cx<
   const dist=f.water[c]?'อยู่ในแหล่งน้ำ':f.wdist[c]>=1e8?'ไม่มีแหล่งน้ำใกล้':'ห่างแหล่งน้ำ ~ '+Math.round(f.wdist[c])+' หน่วย';
   const snow=f.surf[c]===5?' · พื้นที่หิมะ (ไหลช้า)':(f.mt[c]||f.surf[c]===6)?' · ภูเขา/หินชัน (ไหลเร็ว)':'';
   const dot=c=>`<i class="upd" style="background:${c}"></i>`;
-  h=`<b>${dot(z[2])}${z[1]}</b><div class="upg"><span>ความหนาแน่น</span><em>${dot(dc[2])}${dc[0]}</em><span>เสี่ยงน้ำท่วม</span><em>${f.water[c]?'—':dot(rk[2])+rk[0]}</em><span>แหล่งน้ำ</span><em>${dist}</em><span>การไหลของน้ำ</span><em>${f.water[c]?'ตามร่องน้ำ':dot(fc[2])+fc[0]+(v>.05?' → '+dir:'')}${snow}</em><span>ความสูงสัมพัทธ์</span><em>${Math.round(f.elev[c]*100)}%</em></div>`}
+  h=`<b>${dot(z[2])}${z[1]}</b><div class="upg"><span>ความหนาแน่น</span><em>${dot(dc[2])}${dc[0]}</em><span>เสี่ยงน้ำท่วม</span><em>${f.water[c]?'—':dot(rk[2])+rk[0]}</em><span>แหล่งน้ำ/ที่ระบายน้ำ</span><em>${dist}</em><span>การไหลของน้ำ</span><em>${f.water[c]?'ตามร่องน้ำ':dot(fc[2])+fc[0]+(v>.05?' → '+dir:'')}${snow}</em><span>ความสูงสัมพัทธ์</span><em>${Math.round(f.elev[c]*100)}%</em></div>`}
  card.innerHTML=h+'<button aria-label="ปิด">✕</button>';card.hidden=false}
 let tap=null;
 svg.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}},true);
