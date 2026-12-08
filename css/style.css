@@ -541,3 +541,11 @@ body:has(#lg:not([hidden])) #rc,body:has(#sm:not([hidden])) #rc,body:has(#ec:not
 #upi>button{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:9px;border:1px solid var(--bd);background:var(--row);color:var(--mut)}
 @media(min-width:900px){#upi{left:calc(50% + 192px)}}
 @media(max-width:899px){body.shfull #upi{opacity:0;pointer-events:none}}
+
+/* ===== Urban Plan: โหมดน้ำ (เหมือน /rainft) ===== */
+#upp .upc{flex:0 0 auto;font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--bd);background:var(--row);color:var(--tx);cursor:pointer;white-space:nowrap}
+#upp .upc[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#upp .ups{display:grid;gap:2px;padding:0 0 7px}#upp .ups[hidden]{display:none}
+#upp .ups label{display:flex;gap:8px;align-items:center;font-size:12.5px}#upp .ups input{flex:1;accent-color:var(--ac)}#upp .ups small{color:var(--mut);font-size:11px}
+#upp .upb a.upw{display:flex;align-items:center;justify-content:center;height:42px;min-width:42px;border-radius:14px;border:1px solid var(--bd);background:var(--row);text-decoration:none;font-size:19px}
+#upp .upb a.upw[hidden]{display:none}

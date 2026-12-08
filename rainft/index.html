@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>พื้นที่เสี่ยงน้ำท่วม | สำนักการระบายน้ำ</title>
+<link rel="icon" type="image/png" href="./noname.png">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<div id="v-risk" class="view site"><div class="hd"></div>
+<div class="rk"><div id="rmap"><svg id="rsvg" viewBox="0 0 1380 750" role="img" aria-label="แผนที่พื้นที่เสี่ยงน้ำท่วม"></svg>
+<div id="rchips" class="rchips" aria-label="เลือกประเภททางน้ำที่ใช้คำนวณ"></div>
+<div id="rzb" class="rzb"><button id="rzi" aria-label="ขยาย">+</button><button id="rzo" aria-label="ย่อ">−</button><button id="rzr" aria-label="ดูทั้งหมด">⌂</button><button id="rzs" aria-label="แชร์/ส่งออก">⤴</button></div>
+<div id="rhint" class="rhint">แตะแผนที่เพื่อดูระยะห่างจากคลอง/อ่าว · ลากเพื่อเลื่อน · ถูลูกกลิ้งเพื่อซูม</div></div>
+<aside id="rside"><div id="rpanel"></div>
+<div class="rs"><label for="rsl">ปรับเกณฑ์ระยะ <b id="rsv">×1.0</b></label><input id="rsl" type="range" min="50" max="200" step="10" value="100"><small class="mut">เลื่อนซ้าย = เข้มงวดขึ้น (ถือว่าไกลเร็วขึ้น)</small></div>
+<p class="mut sm" id="rsrc"></p></aside></div></div>
+<div id="v-home" class="view site" hidden><div class="hd"></div><main>
+<h1>ภาพรวมประจำวัน</h1>
+<p class="mut" id="date"></p>
+<section class="ov" aria-label="ภาพรวมประจำวัน">
+  <dl>
+    <div><dt>สถานการณ์ฝน</dt><dd id="rain"></dd></div>
+    <div><dt>น้ำท่วมขัง</dt><dd id="fl"></dd></div>
+    <div><dt>การแจ้งเตือน</dt><dd id="al"></dd></div>
+  </dl>
+  <a class="riskcard" href="#/"><svg viewBox="0 0 320 170" aria-hidden="true"><defs><clipPath id="hc"><rect width="320" height="170"/></clipPath></defs><g clip-path="url(#hc)"><rect width="320" height="170" fill="#f0605d"/><g fill="none" stroke-linecap="round"><path id="hp" d="M-10,120 C60,60 120,140 190,80 S290,40 340,60" stroke="#ffa94d" stroke-width="130"/><path d="M-10,120 C60,60 120,140 190,80 S290,40 340,60" stroke="#ffe066" stroke-width="86"/><path d="M-10,120 C60,60 120,140 190,80 S290,40 340,60" stroke="#75C94A" stroke-width="42"/><path d="M-10,120 C60,60 120,140 190,80 S290,40 340,60" stroke="#fff" stroke-width="8"/><path d="M-10,120 C60,60 120,140 190,80 S290,40 340,60" stroke="#2379b8" stroke-width="4"/></g></g></svg>
+  <span><b>พื้นที่เสี่ยงน้ำท่วม</b><small>ดูแผนที่จุดที่อยู่ไกลคลอง/อ่าว น้ำระบายช้า</small></span></a>
+</section>
+<nav class="tabs" aria-label="ข้อมูลรายพื้นที่" id="tabs"></nav>
+<div class="fil"><label for="pv">จังหวัด</label><select id="pv"></select><span class="mut" id="nt">ยังไม่มีข้อมูล เว้นไว้สำหรับเพิ่มภายหลัง</span></div>
+<div id="panes"></div>
+</main>
+<footer>© สำนักการระบายน้ำ · Drainage and Sewerage Department</footer></div>
+<div id="v-flood" class="view site" hidden><div class="hd"></div><main>
+<h1>จุดน้ำท่วมขังปัจจุบัน</h1>
+<p class="mut" id="stamp"></p>
+<p class="sum" id="sum"></p>
+<h2>จำนวนจุดแยกตามจังหวัด</h2>
+<ul class="bars" id="bars"></ul>
+<div class="tools"><h2 style="margin:0;font-size:20px" id="lt"></h2><button id="clr" hidden>ดูทุกจังหวัด</button></div>
+<ul class="list" id="list"></ul>
+<p class="mut" style="font-size:13px;margin-top:20px">ข้อมูลฝาแตกเพื่อการสาธิต ระดับน้ำคำนวณตามช่วงเวลาและการสลายตัวของกลุ่มฝน</p>
+</main>
+<footer>© สำนักการระบายน้ำ · Drainage and Sewerage Department</footer></div>
+<div id="v-edit" class="view site" hidden><div class="hd"></div><main class="ed"><h1>แก้ไขข้อมูล</h1>
+<form id="lg" class="lgf" novalidate><label>รหัสผ่าน<input id="pw" type="password" autocomplete="current-password" required></label>
+<details id="apid"><summary>ที่อยู่ API (Google Apps Script)</summary><input id="au" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec"></details>
+<button class="btn" type="submit">เข้าสู่ระบบ</button><div class="msg" id="lm" role="status"></div></form>
+<section id="ed" hidden><div class="tabs2" id="et"></div><div class="wrap"><table><thead id="eh"></thead><tbody id="tb"></tbody></table></div>
+<div class="acts"><button class="btn g" id="ad" type="button">เพิ่มแถว</button><button class="btn g" id="fa" type="button" hidden>เติมทุกเขต</button><button class="btn" id="sv" type="button">บันทึก</button><button class="btn g" id="lo" type="button">ออกจากระบบ</button></div><div class="msg" id="em" role="status"></div></section></main></div>
+<script src="js/data.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/area-updates.js"></script>
+<script src="../js/waterlink.js"></script>
+<script src="js/app.js"></script>
+</body></html>
