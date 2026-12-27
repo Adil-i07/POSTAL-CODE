@@ -119,12 +119,12 @@ function upd(){const r=R0();if(window.goScale)goScale();if(window.xScale)xScale(
  svg.classList.toggle('showd',vb.w<740||mode==1);lastUpd=performance.now();document.body.classList.add('mv');reqR(0);
  clearTimeout(idleT);idleT=setTimeout(()=>{document.body.classList.remove('mv');reqR(1)},120)}
 // bottom sheet
-function geo(){H=Math.round(innerHeight*.86);sh.style.height=DT.matches?'':H+'px';off=[H-hd.offsetHeight-(!DT.matches&&document.getElementById('ftnav')?72:0),H-Math.round(innerHeight*.5),0]}
+function geo(){H=Math.round(innerHeight*.86);sh.style.height=DT.matches?'':H+'px';const hb=self!==top&&innerWidth<768?76:0;document.body.classList.toggle('hosted',hb>0);off=[H-hd.offsetHeight-hb,H-Math.round(innerHeight*.5),0]}
 const vis=s=>H-off[s];
-function setSt(s,inst){sh.style.transition=inst?'none':'';if(DT.matches){st=s?1:0;sh.classList.toggle('closed',!st);sh.style.transform=''}else{st=s;sh.classList.remove('closed');sh.style.transform=`translateY(${off[s]}px)`}}
+function setSt(s,inst){document.body.classList.toggle('peek',!s);sh.style.transition=inst?'none':'';if(DT.matches){st=s?1:0;sh.classList.toggle('closed',!st);sh.style.transform=''}else{st=s;sh.classList.remove('closed');sh.style.transform=`translateY(${off[s]}px)`}}
 function selBox(){return sel.i===null?FULL:sel.j===null?PB[sel.i]:C[sel.i][sel.j]}
 function refit(){fit(selBox(),sel.i===null?1.04:sel.j===null?1.35:4)}
-function fit(b,pad=1.35){const r=R0(),dt=DT.matches,ins=dt||fs?0:Math.min(vis(st),r.height*.55),il=dt&&!fs?(st?464:80):0,wv=r.width-il,hv=r.height-ins,wm=Math.max(b.w*pad,b.h*pad*wv/hv),k=wm/wv,w=k*r.width,ra=r.height/r.width,
+function fit(b,pad=1.35){const r=R0(),dt=DT.matches,ins=dt||fs?0:Math.min(vis(st),r.height*.55),il=dt&&st&&!fs?384:0,wv=r.width-il,hv=r.height-ins,wm=Math.max(b.w*pad,b.h*pad*wv/hv),k=wm/wv,w=k*r.width,ra=r.height/r.width,
  S={x:vb.x+vb.w/2,y:vb.y+vb.w*ra/2},T={x:b.x+b.w/2-(il+wv/2-r.width/2)*k,y:b.y+b.h/2-(hv/2-r.height/2)*k},w0=vb.w,t0=performance.now(),d=Math.abs(Math.log(w/w0))>.5?700:520;
  cancelAnimationFrame(anim);(function f(t){let e=Math.min(1,(t-t0)/d);e=e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
   const ww=w0*Math.pow(w/w0,e),cx=S.x+(T.x-S.x)*e,cy=S.y+(T.y-S.y)*e;vb.w=ww;vb.x=cx-ww/2;vb.y=cy-ww*ra/2;upd();if(e<1)anim=requestAnimationFrame(f)})(t0)}

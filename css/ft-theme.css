@@ -19,38 +19,15 @@
 button{transition:transform .15s,background-color .2s,color .2s}
 button:active{transform:scale(.96)}
 :focus-visible{outline:2px solid #7da83f;outline-offset:2px}
-/* nav: left rail on desktop, floating capsule on mobile */
-#ftnav{position:fixed;z-index:5;display:flex;background:none;pointer-events:none}
-#ftnav .ftm{pointer-events:auto;display:flex;gap:4px}
-#ftnav button{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center}
-#ftnav button:hover{background:var(--row);color:var(--tx)}
-#ftnav .ftp{display:none}
-body.pz #ftnav{z-index:41;visibility:visible;pointer-events:none}
-body.pz #ftnav *{visibility:visible;pointer-events:auto}
-body.fs #ftnav,body.emb #ftnav,body:has(#lg:not([hidden]),#sm:not([hidden]),#ec:not([hidden]),#lye:not([hidden])) #ftnav{display:none}
-@media(min-width:900px){
-#ftnav{left:0;top:0;bottom:0;width:80px;flex-direction:column;align-items:center;padding:14px 0;background:var(--paper);border-right:1px solid var(--bd);pointer-events:auto}
-#ftnav .ftm{flex-direction:column;align-items:center}
-#ftnav button{flex-direction:column;gap:3px;width:64px;padding:8px 2px;border-radius:14px;font-size:11px}
-#ftnav button.a{background:var(--ft-lime);color:var(--ft-on);font-weight:700;box-shadow:var(--sh)}
-#ftnav .ftlogo{width:44px;height:44px;margin-bottom:10px;border-radius:14px;background:var(--ft-lime);color:var(--ft-on);display:grid;place-items:center;font-weight:700;font-size:20px}
-#sh{left:92px;border-radius:20px}
-#sh.closed{transform:translateX(calc(-100% - 104px))}
-#godock,#gopanel{left:92px!important}
-#pg{padding-left:80px}
-}
-@media(max-width:899px){
-#ftnav{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);justify-content:center;gap:8px;padding:0 10px}
-#ftnav .ftm{padding:6px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-#ftnav .ftm button{height:44px;min-width:44px;padding:0 12px;gap:6px;border-radius:999px;color:var(--tx)}
-#ftnav .ftm span{display:none;white-space:nowrap}
-#ftnav .ftm button.a{background:var(--ft-lime);color:var(--ft-on);font-weight:700}
-#ftnav .ftm button.a span{display:inline}
-#ftnav .ftp{display:grid;place-items:center;pointer-events:auto;width:56px;height:56px;flex:none;border-radius:999px;background:var(--ft-lime);color:var(--ft-on);box-shadow:var(--sh)}
-#ftnav .ftp:hover{background:var(--ft-lime);color:var(--ft-on)}
-#ftnav .ftlogo{display:none}
-#navfab{display:none!important}
-#body{padding-bottom:96px}
-#pg{padding-bottom:96px}
-body.gop #ftnav,body.shfull #ftnav .ftp{display:none}
-}
+/* minimal: flat surfaces, one accent, lime only for the active or primary button */
+.fl,#topbar #sb,#topbar .lgb,#gobar{box-shadow:0 1px 4px rgba(40,55,15,.12)}
+#sh{box-shadow:0 0 0 1px var(--bd),0 2px 12px rgba(40,55,15,.08);backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card)}
+.arow{background:none;color:var(--tx);justify-content:flex-start;padding-left:44px;font-weight:400;margin:0 4px;min-height:42px}
+.arow:hover{background:var(--row)}.arow svg{color:var(--mut)}
+.circ i{color:var(--tx)}.circ small{color:var(--mut)}
+.gcard,.gi{background:none}.gcard{border:1px solid var(--bd)}
+.hsec{font-size:16px;font-weight:700;margin-top:16px}
+.zc{box-shadow:none}
+body.hosted #body,body.hosted #pg{padding-bottom:96px}
+body.hosted #godock{bottom:76px}
+body.hosted.peek #body{visibility:hidden}
