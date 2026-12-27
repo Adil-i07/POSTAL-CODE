@@ -1,6 +1,6 @@
 /* Fā Taek Social theme (from socialft). Scoped to UI containers only, so the map keeps its own colours. */
-:root{--ft-lime:#d8f27d;--ft-on:#24330f}
-.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap{--card:rgba(255,255,255,.92);--paper:#fbfcf2;--tx:#1d2416;--gd:#1d2416;--mut:#656f58;--g:#5c8f2c;--ac:#5c8f2c;--row:#f0f5df;--bd:#e1e8cf;--hl:#e4f4ae;--ong:#24330f;--sh:0 4px 14px -6px rgba(55,75,20,.28);color:var(--tx)}
+:root{--ft-lime:#d2ef72;--ft-on:#203009}
+.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap{--card:#fefffb;--paper:#fafbf5;--tx:#1f2a17;--gd:#1f2a17;--mut:#69735d;--g:#4a7c23;--ac:#4a7c23;--row:#f2f5e9;--bd:#e3e8d6;--hl:#e6f5b4;--ong:#24330f;--sh:0 4px 14px -6px rgba(55,75,20,.28);color:var(--tx)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap){--card:rgba(29,34,22,.94);--paper:#14170f;--tx:#eef2e2;--gd:#eef2e2;--mut:#a3ab92;--g:#c4e66a;--ac:#c4e66a;--row:rgba(216,242,125,.1);--bd:rgba(255,255,255,.1);--hl:rgba(216,242,125,.2)}}
 :root[data-theme=dark] :is(.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap){--card:rgba(29,34,22,.94);--paper:#14170f;--tx:#eef2e2;--gd:#eef2e2;--mut:#a3ab92;--g:#c4e66a;--ac:#c4e66a;--row:rgba(216,242,125,.1);--bd:rgba(255,255,255,.1);--hl:rgba(216,242,125,.2)}
 #ctl button.a,#tp button.a,#md button.a,#rc button.a,#mo .mrow.a,#av,.zbtn,.sb2,.go-modes button.on,.go-acts button,#lggo,#godock button.on,.go-big,.lyb2.a,.lyc:has(input:checked),.lyi:has(input:checked),#rnn button,#navfab,.gb-m.on,.gb-c,.mes-tools button.on,.trseg button.on,.brb.s,#t3m .t3b button.p,#upp .upb button.a,#upp .upc[aria-pressed=true]{background:var(--ft-lime)!important;color:var(--ft-on)!important;font-weight:700}
@@ -31,3 +31,9 @@ button:active{transform:scale(.96)}
 body.hosted #body,body.hosted #pg{padding-bottom:96px}
 body.hosted #godock{bottom:76px}
 body.hosted.peek #body{visibility:hidden}
+/* desktop: panel flush with the left edge */
+@media(min-width:900px){
+#sh{left:0;top:0;bottom:0;border-radius:0 20px 20px 0;border-width:0 1px 0 0}
+#sh.closed{transform:translateX(-105%)}
+#godock,#gopanel{left:0!important}
+}

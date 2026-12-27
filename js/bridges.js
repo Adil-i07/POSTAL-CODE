@@ -50,7 +50,7 @@ let g2=null;
 function draw2D(){if(!g2||!g2.parentNode){g2=document.createElementNS('http://www.w3.org/2000/svg','g');g2.id='brg';g2.setAttribute('pointer-events','none');const pl=svg.querySelector('#pl');pl&&pl.parentNode?pl.parentNode.insertBefore(g2,pl.nextSibling):svg.appendChild(g2)}
  const s=sc(),W=vb.w,zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35)));let h='';
  if(W<2400)active().forEach(b=>{const t=RT[b.rrt]||RT.local;if(W>t.vw)return;const w=t.w*zf/s,D='M'+b.deck.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
-  h+=`<path d="${D}" fill="none" stroke="#4b5563" stroke-width="${w+5/s}" stroke-linecap="butt"/><path d="${D}" fill="none" stroke="#f3f4f6" stroke-width="${w+1/s}" stroke-linecap="butt"/><path d="${D}" fill="none" stroke="${t.c}" stroke-width="${w*.7}" stroke-linecap="butt"/>`});
+  h+=`<path d="${D}" fill="none" stroke="#f3f4f6" stroke-width="${w+1/s}" stroke-linecap="butt"/><path d="${D}" fill="none" stroke="${t.c}" stroke-width="${w*.7}" stroke-linecap="butt"/>`});
  g2.innerHTML=h}
 const _dp=drawPl;drawPl=function(){const full=PL;if(PL.some(p=>p.br===2))PL=PL.filter(p=>p.br!==2);try{_dp.apply(this,arguments)}finally{PL=full}try{draw2D()}catch(_){}};
 /* ---------- sheet view ---------- */
