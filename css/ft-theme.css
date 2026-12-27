@@ -1,0 +1,56 @@
+/* Fā Taek Social theme (from socialft). Scoped to UI containers only, so the map keeps its own colours. */
+:root{--ft-lime:#d8f27d;--ft-on:#24330f}
+.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap{--card:rgba(255,255,255,.92);--paper:#fbfcf2;--tx:#1d2416;--gd:#1d2416;--mut:#656f58;--g:#5c8f2c;--ac:#5c8f2c;--row:#f0f5df;--bd:#e1e8cf;--hl:#e4f4ae;--ong:#24330f;--sh:0 4px 14px -6px rgba(55,75,20,.28);color:var(--tx)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap){--card:rgba(29,34,22,.94);--paper:#14170f;--tx:#eef2e2;--gd:#eef2e2;--mut:#a3ab92;--g:#c4e66a;--ac:#c4e66a;--row:rgba(216,242,125,.1);--bd:rgba(255,255,255,.1);--hl:rgba(216,242,125,.2)}}
+:root[data-theme=dark] :is(.fl,#sh,#pg,#topbar,#gobar,#godock,#gopanel,#rnn,#sm,#lg,#ec,#lye,#upp,#upi,#t3m,#xpk,#ftnav,#gotap){--card:rgba(29,34,22,.94);--paper:#14170f;--tx:#eef2e2;--gd:#eef2e2;--mut:#a3ab92;--g:#c4e66a;--ac:#c4e66a;--row:rgba(216,242,125,.1);--bd:rgba(255,255,255,.1);--hl:rgba(216,242,125,.2)}
+#ctl button.a,#tp button.a,#md button.a,#rc button.a,#mo .mrow.a,#av,.zbtn,.sb2,.go-modes button.on,.go-acts button,#lggo,#godock button.on,.go-big,.lyb2.a,.lyc:has(input:checked),.lyi:has(input:checked),#rnn button,#navfab,.gb-m.on,.gb-c,.mes-tools button.on,.trseg button.on,.brb.s,#t3m .t3b button.p,#upp .upb button.a,#upp .upc[aria-pressed=true]{background:var(--ft-lime)!important;color:var(--ft-on)!important;font-weight:700}
+#navfab .i{stroke:currentColor}
+#rc button.a .cmp,#b3d.a .cmp{color:var(--ft-on)}
+/* surfaces and buttons */
+.fl,#sh,#topbar,#gobar{box-shadow:var(--sh)}
+#sh{border-radius:24px 24px 0 0}
+#topbar{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+#topbar #sb,#topbar .lgb{background:var(--card);box-shadow:var(--sh);border:1px solid var(--bd)}
+#rc .fl,#rc button{border-radius:999px}
+.act button,.zbtn,.sb2,.lyb2,#ec .act button{border-radius:999px}
+.it,.shr,.zc,.ecb,.arow,.gcard,.sw-row,.ao-box{border-radius:12px}
+.zc{box-shadow:0 1px 2px rgba(55,75,20,.06)}
+.zh{border-bottom:0;background:var(--paper)}
+button{transition:transform .15s,background-color .2s,color .2s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid #7da83f;outline-offset:2px}
+/* nav: left rail on desktop, floating capsule on mobile */
+#ftnav{position:fixed;z-index:5;display:flex;background:none;pointer-events:none}
+#ftnav .ftm{pointer-events:auto;display:flex;gap:4px}
+#ftnav button{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center}
+#ftnav button:hover{background:var(--row);color:var(--tx)}
+#ftnav .ftp{display:none}
+body.pz #ftnav{z-index:41;visibility:visible;pointer-events:none}
+body.pz #ftnav *{visibility:visible;pointer-events:auto}
+body.fs #ftnav,body.emb #ftnav,body:has(#lg:not([hidden]),#sm:not([hidden]),#ec:not([hidden]),#lye:not([hidden])) #ftnav{display:none}
+@media(min-width:900px){
+#ftnav{left:0;top:0;bottom:0;width:80px;flex-direction:column;align-items:center;padding:14px 0;background:var(--paper);border-right:1px solid var(--bd);pointer-events:auto}
+#ftnav .ftm{flex-direction:column;align-items:center}
+#ftnav button{flex-direction:column;gap:3px;width:64px;padding:8px 2px;border-radius:14px;font-size:11px}
+#ftnav button.a{background:var(--ft-lime);color:var(--ft-on);font-weight:700;box-shadow:var(--sh)}
+#ftnav .ftlogo{width:44px;height:44px;margin-bottom:10px;border-radius:14px;background:var(--ft-lime);color:var(--ft-on);display:grid;place-items:center;font-weight:700;font-size:20px}
+#sh{left:92px;border-radius:20px}
+#sh.closed{transform:translateX(calc(-100% - 104px))}
+#godock,#gopanel{left:92px!important}
+#pg{padding-left:80px}
+}
+@media(max-width:899px){
+#ftnav{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);justify-content:center;gap:8px;padding:0 10px}
+#ftnav .ftm{padding:6px;border-radius:999px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#ftnav .ftm button{height:44px;min-width:44px;padding:0 12px;gap:6px;border-radius:999px;color:var(--tx)}
+#ftnav .ftm span{display:none;white-space:nowrap}
+#ftnav .ftm button.a{background:var(--ft-lime);color:var(--ft-on);font-weight:700}
+#ftnav .ftm button.a span{display:inline}
+#ftnav .ftp{display:grid;place-items:center;pointer-events:auto;width:56px;height:56px;flex:none;border-radius:999px;background:var(--ft-lime);color:var(--ft-on);box-shadow:var(--sh)}
+#ftnav .ftp:hover{background:var(--ft-lime);color:var(--ft-on)}
+#ftnav .ftlogo{display:none}
+#navfab{display:none!important}
+#body{padding-bottom:96px}
+#pg{padding-bottom:96px}
+body.gop #ftnav,body.shfull #ftnav .ftp{display:none}
+}
