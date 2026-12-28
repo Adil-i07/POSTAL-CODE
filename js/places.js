@@ -12,14 +12,14 @@ const TWC=new Map(),TWX=document.createElement('canvas').getContext('2d');
 const tw=(t,f)=>{let w=TWC.get(t);if(w===undefined){TWX.font='600 100px '+getComputedStyle(document.getElementById('pl')).fontFamily;w=TWX.measureText(t).width/100;TWC.set(t,w)}return w*f};
 document.fonts&&document.fonts.ready.then(()=>{TWC.clear();drawPl()});
 function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?64:130,MAXR=MOB?130:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
- const lab=(x,y,n,f0,r,style)=>{const raw=n.replace(/&(amp|lt|gt|quot|#39);/g,'x');for(const k of[1,.86,.74]){const f=f0*k;if(k<1&&f*s<8.5)break;const w=tw(raw,f),g=r+3/s,h=f*.7;
-   for(const[tx,ty,a,x0]of[[x,y+g+h,'middle',x-w/2],[x+g,y,'start',x+g],[x-g,y,'end',x-g-w],[x,y-g-h,'middle',x-w/2]]){const b=[x0-2/s,ty-h,x0+w+2/s,ty+h];if(!hit(b)){occ.push(b);return`<text x="${tx}" y="${ty}" font-size="${f}" stroke-width="${3.2/s}" style="text-anchor:${a};${style||''}">${n}</text>`}}}return''};
+ /* มีตำแหน่งเดียวใต้ไอคอน ถ้าชน (รวมระยะเว้น) ไม่แสดงชื่อเลย */
+ const lab=(x,y,n,f,r,style)=>{const w=tw(n.replace(/&(amp|lt|gt|quot|#39);/g,'x'),f),ty=y+r+3/s+f*.7,b=[x-w/2-6/s,ty-f*.7-3/s,x+w/2+6/s,ty+f*.7+3/s];if(hit(b))return'';occ.push(b);return`<text x="${x}" y="${ty}" font-size="${f}" stroke-width="${3.2/s}" style="${style||''}">${n}</text>`};
  /* ชื่อตามแนวเส้น: เอียงตามถนน ไม่กลับหัว หลบโค้งหักศอกและของที่วางไว้แล้ว */
  const along=(pts,L,raw,f)=>{const len=tw(raw,f)+10/s;if(len>L)return[];const at=d=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l||i===pts.length-1){const t=l?d/l:0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=l}};
-  const out=[],n=Math.min(8,Math.max(1,Math.floor(L*s/520))),base=[];for(let i=0;i<n;i++)base.push((i+.5)/n);
+  const out=[],n=Math.min(8,Math.max(1,Math.floor(L*s/800))),base=[];for(let i=0;i<n;i++)base.push((i+.5)/n);
   for(const c of base){for(const o of[0,-.3,.3,-.15,.15]){const fr=c+o/n,d0=fr*L-len/2;if(d0<0||d0+len>L)continue;const m=at(fr*L);
     if(m[0]<CVB.x0||m[0]>CVB.x1||m[1]<CVB.y0||m[1]>CVB.y1)continue;
-    if((seenRd[raw]||[]).some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])*s<320))continue;
+    if((seenRd[raw]||[]).some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])*s<600))continue;
     const bs=[];let ok=true,prev=null;const steps=Math.ceil(len/f);for(let j=0;j<=steps;j++){const q=at(d0+len*j/steps),b=[q[0]-f*.6,q[1]-f*.6,q[0]+f*.6,q[1]+f*.6];
      if(prev!==null&&Math.abs(Math.atan2(Math.sin(q[2]-prev),Math.cos(q[2]-prev)))>.7||hit(b)){ok=false;break}prev=q[2];bs.push(b)}
     if(!ok)continue;occ.push(...bs);(seenRd[raw]||(seenRd[raw]=[])).push(m);out.push({fr,rev:Math.cos(m[2])<-.01});break}}
@@ -86,7 +86,7 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
  PL.filter(p=>(p.kind==='place'||(p.kind==='nature'&&p.nt==='mountain'))&&W<=(LV[p.lvl]||LV.local).w&&(!QK||(LV[p.lvl]||LV.local).k>=3||isFm(p))&&seen(p)).sort((a,b)=>(LV[b.lvl]||LV.local).k-(LV[a.lvl]||LV.local).k||(b.size||1)-(a.size||1)).forEach(p=>{
   const L=LV[p.lvl]||LV.local,c=catOf(p.cat),sz=p.size||1,r=L.r*sz*(L.k>=3?1.08:L.k<2?.9:1)/s,n=esc(p.name||''),mt=p.kind==='nature';
   if(FLT&&!isFm(p)){const free=(q,g)=>!mo.some(o=>p.x-q-g<o[2]&&p.x+q+g>o[0]&&p.y-q-g<o[3]&&p.y+q+g>o[1]);
-   if(nm>=MAXM||!free(r,1.5/s)){const d=3/s;if(free(d,1/s)){mo.push([p.x-d,p.y-d,p.x+d,p.y+d]);PQ.push(`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${9/s}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${d}" fill="${p.color||c[3]}" stroke="#fff" stroke-width="${1.2/s}"/></g>`)}return}
+   if(nm>=MAXM||!free(r,3/s))return;
    nm++;mo.push([p.x-r,p.y-r,p.x+r,p.y+r])}
   occ.push([p.x-r,p.y-r,p.x+r,p.y+r]);
   if(mt){const q=r*1.25,col=p.color||'#8d6e63';mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${q+6/s}" fill="transparent"/><path d="M${p.x-q} ${p.y+q*.7}L${p.x} ${p.y-q}L${p.x+q} ${p.y+q*.7}Z" fill="${col}" stroke="#fff" stroke-width="${1.6/s}" stroke-linejoin="round"/><path d="M${p.x-q*.32} ${p.y-q*.35}L${p.x} ${p.y-q}L${p.x+q*.32} ${p.y-q*.35}L${p.x+q*.1} ${p.y-q*.2}L${p.x-q*.12} ${p.y-q*.3}Z" fill="#fff"/></g>`}
