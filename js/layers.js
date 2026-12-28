@@ -267,13 +267,21 @@ ui();
 
 /* ================= Name-change notice ================= */
 (function(){
-const RN=[{id:'rn-20327-v1',zip:'20327',from:'สลัมคลองเจ๋ง',to:'อำเภอเมือง'}];
+const RN=[
+ {from:'จังหวัดเลิกโง่',to:'จังหวัดสุริยศรี'},
+ {from:'เขตเลิกโง่',to:'เขตเพชรรัตนบุรี'},
+ {from:'เขตประหารชีวิต',to:'เขตศรีสาคร'},
+ {from:'เขตเลิกเหลี่ยม',to:'เขตสถิตสุนทร'},
+ {from:'เขต49 (ราษฎรบุรี)',to:'เขตขอนแก้ว'}
+];
+const ID='rn-rename-v2';
 const KEY='rn_seen';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){return[]}};
-function show(){const s=seen(),todo=RN.filter(r=>!s.includes(r.id));if(!todo.length||document.getElementById('rnn'))return;
+function show(){if(seen().includes(ID)||document.getElementById('rnn'))return;
  const d=document.createElement('div');d.id='rnn';d.className='fl';d.setAttribute('role','alert');
- d.innerHTML=`<div class="rni">${window.lyIco('info',22)}</div><div class="rnb"><b>Name change notice · แจ้งการเปลี่ยนชื่อ</b>${todo.map(r=>`<p>Postal code <b>${r.zip}</b> has been renamed from “${esc(r.from)}” to “<b>${esc(r.to)}</b>”.<small>รหัสไปรษณีย์ ${r.zip} เปลี่ยนชื่อจาก “${esc(r.from)}” เป็น “${esc(r.to)}”</small></p>`).join('')}<button id="rnok">Acknowledge · รับทราบ</button></div>`;
+ d.style.cssText='max-height:70vh;overflow:auto';
+ d.innerHTML=`<div class="rni">${window.lyIco('info',22)}</div><div class="rnb"><b>แจ้งการเปลี่ยนชื่อ · Name change notice</b>${RN.map(r=>`<p>${esc(r.from)} เปลี่ยนชื่อเป็น <b>${esc(r.to)}</b></p>`).join('')}<button id="rnok">รับทราบ · Acknowledge</button></div>`;
  document.body.appendChild(d);
- document.getElementById('rnok').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen().concat(todo.map(r=>r.id))))}catch(_){}d.remove()}}
+ document.getElementById('rnok').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen().concat(ID)))}catch(_){}d.remove()}}
 setTimeout(show,900);
 })();
