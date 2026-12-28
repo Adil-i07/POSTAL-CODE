@@ -7,8 +7,23 @@ function inCv(p,B,pad){if(p.id==='tmp'||(FORM&&FORM.p&&p.id===FORM.p.id))return 
 const FBX=new WeakMap();
 function fbox(i){let b=FBX.get(i);if(b)return b;let a=Infinity,c=Infinity,d=-Infinity,e=-Infinity;const f=(x,y)=>{if(x<a)a=x;if(x>d)d=x;if(y<c)c=y;if(y>e)e=y};
  (i.pts||[]).forEach(p=>f(p[0],p[1]));(i.stops||[]).forEach(p=>f(p.x,p.y));b=[a,c,d,e];FBX.set(i,b);return b}
-function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?64:130,MAXR=MOB?130:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=OCC.slice(),hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
- const lab=(x,y,n,f0,r,style)=>{for(const k of[1,.78]){const f=f0*k,hw=n.length*.3*f,yy=y+r+f*.75,b=[x-hw,yy-f*.6,x+hw,yy+f*.6];if(!hit(b)){occ.push(b);return`<text x="${x}" y="${yy}" font-size="${f}" stroke-width="${3/sc()}" style="${style||''}">${n}</text>`}}return''};
+/* ===== จัดวางป้ายชื่อ: วัดความกว้างจริง + กันชนกัน ===== */
+const TWC=new Map(),TWX=document.createElement('canvas').getContext('2d');
+const tw=(t,f)=>{let w=TWC.get(t);if(w===undefined){TWX.font='600 100px '+getComputedStyle(document.getElementById('pl')).fontFamily;w=TWX.measureText(t).width/100;TWC.set(t,w)}return w*f};
+document.fonts&&document.fonts.ready.then(()=>{TWC.clear();drawPl()});
+function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?64:130,MAXR=MOB?130:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
+ const lab=(x,y,n,f0,r,style)=>{const raw=n.replace(/&(amp|lt|gt|quot|#39);/g,'x');for(const k of[1,.86,.74]){const f=f0*k;if(k<1&&f*s<8.5)break;const w=tw(raw,f),g=r+3/s,h=f*.7;
+   for(const[tx,ty,a,x0]of[[x,y+g+h,'middle',x-w/2],[x+g,y,'start',x+g],[x-g,y,'end',x-g-w],[x,y-g-h,'middle',x-w/2]]){const b=[x0-2/s,ty-h,x0+w+2/s,ty+h];if(!hit(b)){occ.push(b);return`<text x="${tx}" y="${ty}" font-size="${f}" stroke-width="${3.2/s}" style="text-anchor:${a};${style||''}">${n}</text>`}}}return''};
+ /* ชื่อตามแนวเส้น: เอียงตามถนน ไม่กลับหัว หลบโค้งหักศอกและของที่วางไว้แล้ว */
+ const along=(pts,L,raw,f)=>{const len=tw(raw,f)+10/s;if(len>L)return[];const at=d=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l||i===pts.length-1){const t=l?d/l:0;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=l}};
+  const out=[],n=Math.min(8,Math.max(1,Math.floor(L*s/520))),base=[];for(let i=0;i<n;i++)base.push((i+.5)/n);
+  for(const c of base){for(const o of[0,-.3,.3,-.15,.15]){const fr=c+o/n,d0=fr*L-len/2;if(d0<0||d0+len>L)continue;const m=at(fr*L);
+    if(m[0]<CVB.x0||m[0]>CVB.x1||m[1]<CVB.y0||m[1]>CVB.y1)continue;
+    if((seenRd[raw]||[]).some(q=>Math.hypot(q[0]-m[0],q[1]-m[1])*s<320))continue;
+    const bs=[];let ok=true,prev=null;const steps=Math.ceil(len/f);for(let j=0;j<=steps;j++){const q=at(d0+len*j/steps),b=[q[0]-f*.6,q[1]-f*.6,q[0]+f*.6,q[1]+f*.6];
+     if(prev!==null&&Math.abs(Math.atan2(Math.sin(q[2]-prev),Math.cos(q[2]-prev)))>.7||hit(b)){ok=false;break}prev=q[2];bs.push(b)}
+    if(!ok)continue;occ.push(...bs);(seenRd[raw]||(seenRd[raw]=[])).push(m);out.push({fr,rev:Math.cos(m[2])<-.01});break}}
+  return out};
  const pill=(x,y,t,f,bg,bd,col)=>{const w=(String(t).length*f*.58+16)/s,hh=(f+9)/s;{const pb=[x-w/2,y-hh/2,x+w/2,y+hh/2];if(MOB||FLT){if(pillOcc.some(o=>pb[0]<o[2]&&pb[2]>o[0]&&pb[1]<o[3]&&pb[3]>o[1]))return '';pillOcc.push(pb)}}return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-hh/2}" width="${w}" height="${hh}" rx="${hh/2}" fill="${bg}" fill-opacity=".96" stroke="${bd}" stroke-width="${1.2/s}"/><text x="${x}" y="${y}" font-size="${f/s}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="${col}">${esc(t)}</text></g>`};
 
  if(gridOn()){const st=gstep(),x0=Math.floor(vb.x/st),y0=Math.floor(vb.y/st);for(let i=x0;i*st<=vb.x+vb.w;i++)gr+=`<line class="gl${i%5===0?' m':''}" x1="${i*st}" y1="${vb.y}" x2="${i*st}" y2="${vb.y+vb.h}"/>`;for(let i=y0;i*st<=vb.y+vb.h;i++)gr+=`<line class="gl${i%5===0?' m':''}" x1="${vb.x}" y1="${i*st}" x2="${vb.x+vb.w}" y2="${i*st}"/>`}
@@ -54,11 +69,11 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
    });
  }
 
- if(!ADDONS.mapPlaces) { $('#pl').innerHTML = fataekHtml; return; }
+ if(!ADDONS.mapPlaces) { document.querySelectorAll('#lb text').forEach(e=>e.style.display=''); $('#pl').innerHTML = fataekHtml; return; }
  const list=PL.slice();if(roadEditing()&&FORM.p.pts&&FORM.p.pts.length>1){const k=list.findIndex(a=>a.id===FORM.p.id);k<0?list.push({...FORM.p,id:'tmp'}):list[k]=FORM.p}
  list.filter(p=>p.kind==='nature'&&p.nt==='bay'&&p.pts&&p.pts.length>=3&&seen(p)).forEach(p=>{const D=pathC(p.pts,p.curve),n=esc(p.name||''),col=p.color||'var(--wt)',st=p.color?`color-mix(in srgb,${p.color} 60%,#000)`:'var(--wtc)',cx=p.pts.reduce((a,q)=>a+q[0],0)/p.pts.length,cy=p.pts.reduce((a,q)=>a+q[1],0)/p.pts.length;
   bay+=`<g class="pm" data-id="${p.id}"><path d="${D}" style="fill:${col};fill-opacity:.78;stroke:${st};pointer-events:none" stroke-width="${2/s}" stroke-linejoin="round"/><path d="${D}" fill="none" stroke="transparent" stroke-width="${12/s}" style="pointer-events:stroke"/></g>`;
-  if(n)mk+=lab(cx,cy,n,12*(p.size||1)/s,-6/s,'font-style:italic')});
+  if(n)LQ.push({k:1.5,f:()=>lab(cx,cy,n,12*(p.size||1)/s,-6/s,'font-style:italic')})});
  list.filter(p=>isLine(p)&&p.pts&&p.pts.length>1&&seen(p)).sort((a,b)=>tOf(b).k-tOf(a).k||(b.size||1)-(a.size||1)).forEach(p=>{const t=tOf(p)||RT.local,A=p.kind==='road'?RD:WT;if(W>t.vw&&!(FORM&&FORM.p.id===p.id))return;if(QK&&t.k<3&&p.kind==='road'&&!isFm(p))return;
   const wpx=t.w*zf*(p.size||1),w=wpx/s,D=pathD(p.pts,p.curve),n=esc(p.name||''),pts=p.pts[p.pts.length-1][0]<p.pts[0][0]?p.pts.slice().reverse():p.pts,id='rp'+p.id;let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
   if(FLT&&!isFm(p)&&(L*s<4||++nr>MAXR))return;
@@ -66,19 +81,25 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
   if(ED.msel&&ED.sel.includes(p.id))hl+=`<path d="${D}" fill="none" stroke="#ff922b" stroke-opacity=".75" stroke-width="${w+9/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
   A.c.push(`<path d="${D}" fill="none" style="stroke:${cs}" stroke-width="${w+2.4/s}" stroke-linecap="round" stroke-linejoin="round"/>`);
   A.f.push(`<g class="pm" data-id="${p.id}"><path d="${D}" fill="none" stroke="transparent" stroke-width="${Math.max(wpx,16)/s}" stroke-linecap="round"/><path d="${D}" fill="none" style="stroke:${cf}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
-  const fp=wpx*.62;if(n&&fp>=6&&L*s>=n.length*fp*.55+12&&!(p.grp&&dn[p.grp])&&(()=>{if(!FLT)return true;const m=pts[pts.length>>1],h=Math.max(n.length*fp*.3,fp)/s,b=[m[0]-h,m[1]-h,m[0]+h,m[1]+h];if(rlo.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))return false;rlo.push(b);return true})()){if(p.grp)dn[p.grp]=1;defs+=`<path id="${id}" d="${pathD(pts,p.curve)}" fill="none"/>`;A.t.push(`<text style="font-size:${fp/s}px;fill:${t.tc||'#3a3a3a'};stroke:none;font-weight:600"><textPath href="#${id}" startOffset="50%">${n}</textPath></text>`)}});
+  const fp=Math.min(14,Math.max(wpx*.72,8.5+t.k*.5));if(n&&wpx>=3&&!(p.grp&&dn[p.grp]))LQ.push({k:t.k+.2,f:()=>{const f=fp/s,sp=along(pts,L,p.name||'',f);if(!sp.length)return'';if(p.grp)dn[p.grp]=1;
+   return sp.map((o,i)=>{const pid=id+'_'+i;defs+=`<path id="${pid}" d="${pathD(o.rev?pts.slice().reverse():pts,p.curve)}" fill="none"/>`;return`<text stroke-width="${3/s}" style="font-size:${f}px;fill:${t.tc||'var(--tx)'};font-weight:${t.k>2?700:600}"><textPath href="#${pid}" startOffset="${(o.rev?1-o.fr:o.fr)*100}%">${n}</textPath></text>`}).join('')}})});
  PL.filter(p=>(p.kind==='place'||(p.kind==='nature'&&p.nt==='mountain'))&&W<=(LV[p.lvl]||LV.local).w&&(!QK||(LV[p.lvl]||LV.local).k>=3||isFm(p))&&seen(p)).sort((a,b)=>(LV[b.lvl]||LV.local).k-(LV[a.lvl]||LV.local).k||(b.size||1)-(a.size||1)).forEach(p=>{
-  const L=LV[p.lvl]||LV.local,c=catOf(p.cat),sz=p.size||1,r=L.r*sz/s,n=esc(p.name||''),mt=p.kind==='nature';
-  if(FLT&&!isFm(p)){const kk_=MOB?1.3:.85,bx=[p.x-r*kk_,p.y-r*kk_,p.x+r*kk_,p.y+r*kk_];if(++nm>MAXM||mo.some(o=>bx[0]<o[2]&&bx[2]>o[0]&&bx[1]<o[3]&&bx[3]>o[1]))return;mo.push(bx)}
+  const L=LV[p.lvl]||LV.local,c=catOf(p.cat),sz=p.size||1,r=L.r*sz*(L.k>=3?1.08:L.k<2?.9:1)/s,n=esc(p.name||''),mt=p.kind==='nature';
+  if(FLT&&!isFm(p)){const free=(q,g)=>!mo.some(o=>p.x-q-g<o[2]&&p.x+q+g>o[0]&&p.y-q-g<o[3]&&p.y+q+g>o[1]);
+   if(nm>=MAXM||!free(r,1.5/s)){const d=3/s;if(free(d,1/s)){mo.push([p.x-d,p.y-d,p.x+d,p.y+d]);PQ.push(`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${9/s}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${d}" fill="${p.color||c[3]}" stroke="#fff" stroke-width="${1.2/s}"/></g>`)}return}
+   nm++;mo.push([p.x-r,p.y-r,p.x+r,p.y+r])}
   occ.push([p.x-r,p.y-r,p.x+r,p.y+r]);
   if(mt){const q=r*1.25,col=p.color||'#8d6e63';mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${q+6/s}" fill="transparent"/><path d="M${p.x-q} ${p.y+q*.7}L${p.x} ${p.y-q}L${p.x+q} ${p.y+q*.7}Z" fill="${col}" stroke="#fff" stroke-width="${1.6/s}" stroke-linejoin="round"/><path d="M${p.x-q*.32} ${p.y-q*.35}L${p.x} ${p.y-q}L${p.x+q*.32} ${p.y-q*.35}L${p.x+q*.1} ${p.y-q*.2}L${p.x-q*.12} ${p.y-q*.3}Z" fill="#fff"/></g>`}
   else mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${r+6/s}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.color||c[3]}" stroke="#fff" stroke-width="${2/s}"/>${r*s>=8?`${window.emjPin(p,r)||`<text x="${p.x}" y="${p.y}" font-size="${r*((icOf(p)&&icSeg(icOf(p)).length>1)?.8:1.15)}" style="stroke:none">${esc(pinIc(p))}</text>`}`:''}</g>`;
-  if(n)mk+=lab(p.x,p.y,n,L.f*sz/s,mt?r*1.1:r)});
+  if(n)LQ.push({k:isFm(p)?9:L.k,f:()=>lab(p.x,p.y,n,L.f*sz*(L.k>=3?1.08:1)/s,mt?r*1.1:r,L.k>=3?'font-weight:800':'')})});
+ let names='';LQ.sort((a,b)=>b.k-a.k).forEach(q=>names+=q.f());
+ /* ชื่อเขต/แขวง (ชั้นพื้นหลัง) ซ่อนเมื่อชนกับสิ่งที่สำคัญกว่า */
+ document.querySelectorAll('#lb text:not(.st)').forEach(e=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),f=+e.getAttribute('font-size'),w=tw(e.textContent,f),b=[x-w/2,y-f*.6,x+w/2,y+f*.6],h=hit(b);e.style.display=h?'none':'';if(!h)occ.push(b)});
  if(ED.pts.length)pv=`<path d="${pathD(ED.pts,ED.curve)}" fill="none" stroke="#1c7ed6" stroke-width="${3/s}" stroke-dasharray="${6/s} ${5/s}"/>`+ED.pts.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${4.5/s}" fill="#fff" stroke="#1c7ed6" stroke-width="${2/s}"/>`).join('');
  if(pin)pv+=`<g transform="translate(${pin.x} ${pin.y}) scale(${1/s})"><path d="M0 0C-8-10-12-16-12-22a12 12 0 1 1 24 0c0 6-4 12-12 22z" fill="#1c7ed6" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/></g>`;
  if(roadEditing()&&FORM.p.pts&&FORM.p.pts.length>1){const P=FORM.p.pts,cl=FORM.p.kind==='nature'&&FORM.p.nt==='bay';P.forEach((a,i)=>{if(i<P.length-1||cl){const b=P[(i+1)%P.length];hs+=`<circle class="md" data-i="${i}" cx="${(a[0]+b[0])/2}" cy="${(a[1]+b[1])/2}" r="${5/s}" fill="#fff" stroke="#1c7ed6" stroke-width="${1.5/s}"/>`}});
   P.forEach((a,i)=>hs+=`<circle class="hd" data-i="${i}" cx="${a[0]}" cy="${a[1]}" r="${8/s}" fill="${i===0||i===P.length-1?'#1c7ed6':'#fff'}" stroke="#1c7ed6" stroke-width="${2.5/s}"/>`)}
- $('#pl').innerHTML=`<defs>${defs}</defs>`+(window.upHtml?upHtml(s):'')+bay+gr+WT.c.reverse().join('')+WT.f.reverse().join('')+WT.t.join('')+hl+RD.c.reverse().join('')+RD.f.reverse().join('')+RD.t.join('')+(window.upArrows?upArrows(s):'')+mk+(fataekHtml?`<g id="ftl" pointer-events="none">${fataekHtml}</g>`:'')+pv+hs}
+ $('#pl').innerHTML=`<defs>${defs}</defs>`+(window.upHtml?upHtml(s):'')+bay+gr+WT.c.reverse().join('')+WT.f.reverse().join('')+hl+RD.c.reverse().join('')+RD.f.reverse().join('')+(window.upArrows?upArrows(s):'')+PQ.join('')+mk+names+(fataekHtml?`<g id="ftl" pointer-events="none">${fataekHtml}</g>`:'')+pv+hs}
 function showPc(){const c=$('#pc');if(!pin){c.hidden=true;return}const w=whereAt(pin.x,pin.y),t=!w?'นอกพื้นที่':w[1]==null?DATA[w[0]].provName:DATA[w[0]].entries[w[1]].name+' · '+DATA[w[0]].provName;
  c.hidden=false;c.innerHTML=`<span style="padding-left:10px;line-height:1.25"><b>${pin.x}, ${pin.y}</b><br><small style="color:var(--mut)">${esc(t)}</small></span><button data-a="cp" aria-label="คัดลอกพิกัด">${I.cp}</button><button data-a="sh" aria-label="แชร์พิกัด">${I.link}</button>${ED.on&&ED.auth?'<button data-a="add" aria-label="เพิ่มสถานที่"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>':''}<button data-a="rm" aria-label="เอาหมุดออก"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
 function addPin(w){pin={x:w[0],y:w[1]};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}drawPl();showPc()}
