@@ -57,29 +57,29 @@ const _dp=drawPl;drawPl=function(){const full=PL;if(PL.some(p=>p.br===2))PL=PL.f
 const BD=$('#body'),SR=$('#srow-bridge');let BV=false,sel=null,listMode=false,q='',msg='';
 const canEdit=()=>!!(typeof ED!=='undefined'&&ED.auth);
 const fmt=n=>(Math.round(n*10)/10);
-function row(b){const on=sel===b.key;return `<button class="brrow${on?' on':''}" data-br="sel:${esc(b.key)}"><span class="bri">${SV(IB.bridge,20)}</span><span class="brt"><b>${esc(b.name)}</b><small>${esc(b.off?'Converted to road · เปลี่ยนเป็นถนนแล้ว':(b.wkind==='manual'?'Manual · สร้างเอง':(b.wname?b.wname:({river:'River',canal:'Canal',bay:'Water'}[b.wkind]))+' × '+(b.rname||'Road'))+' · '+fmt(b.bz)+' h')}</small></span><span class="brb ${b.rec?'s':'a'}">${b.off?'Road':b.rec?'Saved':'Auto'}</span></button>`}
+function row(b){const on=sel===b.key;return `<button class="brrow${on?' on':''}" data-br="sel:${esc(b.key)}"><span class="bri">${SV(IB.bridge,20)}</span><span class="brt"><b>${esc(b.name)}</b><small>${esc(b.off?'เปลี่ยนเป็นถนนแล้ว':(b.wkind==='manual'?'สร้างเอง':(b.wname?b.wname:({river:'River',canal:'Canal',bay:'Water'}[b.wkind]))+' × '+(b.rname||'Road'))+' · '+fmt(b.bz)+' h')}</small></span><span class="brb ${b.rec?'s':'a'}">${b.off?'Road':b.rec?'Saved':'Auto'}</span></button>`}
 function card(b){const ed=canEdit(),d=b.name;
  let h=`<div class="brcard"><div class="brh"><span class="bri big">${SV(IB.bridge,26)}</span><div><b>${esc(b.name)}</b><small>${esc(b.wkind==='manual'?'Manual bridge':'Crossing '+(b.wname||({river:'river',canal:'canal',bay:'water'}[b.wkind]))+' · '+(b.rname||'road'))}</small></div></div>
  <div class="brs"><div><small>Length</small><b>${fmt(b.len)}</b></div><div><small>Height</small><b>${fmt(b.bz)}</b></div><div><small>Status</small><b>${b.off?'Road':b.rec?'Saved':'Auto'}</b></div></div>`;
- if(ed){h+=`<label class="brf">Name · ชื่อสะพาน<input id="br-n" value="${esc(b.name)}" maxlength="60" autocomplete="off"></label>
-  <label class="mes-r"><span>Height · ความสูง <b id="br-hv">${fmt(b.bz)}</b></span><input id="br-h" type="range" min="0.1" max="5" step="0.1" value="${b.bz}"></label>
+ if(ed){h+=`<label class="brf">ชื่อสะพาน<input id="br-n" value="${esc(b.name)}" maxlength="60" autocomplete="off"></label>
+  <label class="mes-r"><span>ความสูง <b id="br-hv">${fmt(b.bz)}</b></span><input id="br-h" type="range" min="0.1" max="5" step="0.1" value="${b.bz}"></label>
   <div class="act"><button data-br="save">${SV(IB.save,15)}Save</button><button data-br="toroad">${SV(IB.road,15)}Convert to road</button></div>
   <div class="act"><button data-br="zoom">${SV(IB.target,15)}Locate</button>${b.rec?`<button data-br="reset">${SV(IB.reset,15)}Reset to auto</button>`:''}${b.manual&&b.rec?`<button data-br="del">${SV(IB.trash,15)}Delete</button>`:''}</div>`}
- else h+=`<div class="hint">Sign in with edit mode to rename or change this bridge. · เข้าสู่ระบบโหมดแก้ไขเพื่อแก้ไขสะพาน</div><div class="act"><button data-br="login">Sign in · เข้าสู่ระบบ</button><button data-br="zoom">${SV(IB.target,15)}Locate</button></div>`;
+ else h+=`<div class="hint">เข้าสู่ระบบโหมดแก้ไขเพื่อแก้ไขสะพาน</div><div class="act"><button data-br="login">เข้าสู่ระบบ</button><button data-br="zoom">${SV(IB.target,15)}Locate</button></div>`;
  return h+'</div>'}
-function offCard(b){return `<div class="brcard"><div class="brh"><span class="bri big">${SV(IB.road,24)}</span><div><b>${esc(b.def.name)}</b><small>Converted to a plain road · เปลี่ยนเป็นถนนแล้ว</small></div></div><div class="act"><button data-br="remake">${SV(IB.bridge,15)}Make it a bridge again</button><button data-br="zoom">${SV(IB.target,15)}Locate</button></div></div>`}
+function offCard(b){return `<div class="brcard"><div class="brh"><span class="bri big">${SV(IB.road,24)}</span><div><b>${esc(b.def.name)}</b><small>เปลี่ยนเป็นถนนแล้ว</small></div></div><div class="act"><button data-br="remake">${SV(IB.bridge,15)}Make it a bridge again</button><button data-br="zoom">${SV(IB.target,15)}Locate</button></div></div>`}
 function render(){if(!BV)return;const A=all(),b=A.find(x=>x.key===sel),ed=canEdit(),a=document.activeElement,keep=a&&a.id==='br-n'?{v:a.value,s:a.selectionStart}:null;
  let h='<div class="lyw">';
  if(msg)h+=`<div class="mes-st"><small style="margin:0">${esc(msg)}</small></div>`;
- if(listMode&&!ed)h+=`<div class="mes-st d">Sign in to edit bridges · เข้าสู่ระบบโหมดแก้ไขเพื่อบันทึก<div class="act" style="margin-top:8px"><button data-br="login">Sign in</button></div></div>`;
+ if(listMode&&!ed)h+=`<div class="mes-st d">เข้าสู่ระบบโหมดแก้ไขเพื่อบันทึก<div class="act" style="margin-top:8px"><button data-br="login">Sign in</button></div></div>`;
  if(b)h+=b.off?offCard(b):card(b);
- else if(!listMode)h+=`<div class="hint">No bridge selected. · ยังไม่ได้เลือกสะพาน</div>`;
+ else if(!listMode)h+=`<div class="hint">ยังไม่ได้เลือกสะพาน</div>`;
  if(listMode){const act=A.filter(x=>!x.off),off=A.filter(x=>x.off),f=x=>!q||(x.name+' '+x.rname+' '+x.wname).toLowerCase().includes(q.toLowerCase());
-  h+=`<div class="trh">Bridges · สะพาน (${act.length} active${off.length?` · ${off.length} converted`:''})</div><label class="lysb">${SV(IB.road,16)}<input id="br-q" placeholder="Search bridges" value="${esc(q)}" autocomplete="off"></label>`;
-  h+=act.filter(f).map(row).join('')||'<div class="hint">No crossings detected between roads and water yet. · ยังไม่พบจุดที่ถนนข้ามน้ำ</div>';
-  if(off.length)h+=`<div class="trh">Converted to roads · เปลี่ยนเป็นถนน</div>`+off.filter(f).map(row).join('');
+  h+=`<div class="trh">สะพาน (${act.length} active${off.length?` · ${off.length} converted`:''})</div><label class="lysb">${SV(IB.road,16)}<input id="br-q" placeholder="Search bridges" value="${esc(q)}" autocomplete="off"></label>`;
+  h+=act.filter(f).map(row).join('')||'<div class="hint">ยังไม่พบจุดที่ถนนข้ามน้ำ</div>';
+  if(off.length)h+=`<div class="trh">เปลี่ยนเป็นถนน</div>`+off.filter(f).map(row).join('');
   if(ed)h+=`<div class="act" style="margin-top:10px"><button data-br="addhere">${SV(IB.plus,15)}Add bridge at map center</button></div>`}
- h+=`<div class="act" style="margin-top:12px"><button data-br="close">Close · ปิด</button></div></div>`;
+ h+=`<div class="act" style="margin-top:12px"><button data-br="close">ปิด</button></div></div>`;
  const top=BD.scrollTop;BD.innerHTML=h;BD.scrollTop=top;if(keep){const n=$('#br-n');if(n){n.value=keep.v;n.focus();try{n.setSelectionRange(keep.s,keep.s)}catch(_){}}}}
 function frame(b){if(!b)return;const w=Math.max(160,Math.min(420,b.len*7));vb.w=w;vb.x=b.cx-w/2;vb.h=w*innerHeight/innerWidth;vb.y=b.cy-vb.h/2;upd()}
 function openView(key,list){if(window.lyClose)window.lyClose();if(window.trClose)try{window.trClose()}catch(_){}try{FORM=null}catch(_){}
@@ -91,21 +91,21 @@ function upsertLocal(it){const i=PL.findIndex(x=>x.id===it.id);if(i>=0)PL[i]=it;
 function recFor(b,br){const base=b.rec||{};const d=DR[b.key]||{};return{id:base.id||newId(),kind:'place',cat:'other',sub:'c:🌉',lvl:'local',rt:'local',nt:'',grp:'',curve:false,color:'',size:1,note:base.note||'',
  name:br===2?('ถนน (ไม่ใช่สะพาน) · '+(d.name||b.name)):((d.name!=null?d.name:b.name)||b.def.name),x:b.cx,y:b.cy,pts:[b.deck[0],b.deck[b.deck.length-1]],br,bz:br===1?bzc(d.bz!=null?d.bz:b.bz):0,bk:b.key}}
 async function doSave(b,br){if(!canEdit()){$('#lg').hidden=false;return}const it=recFor(b,br);upsertLocal(it);delete DR[b.key];
- try{await push('upsert',it);msg=br===2?'Converted to road · เปลี่ยนเป็นถนนแล้ว':'Saved · บันทึกสะพานแล้ว'}catch(_){msg='Save failed · บันทึกไม่สำเร็จ'}
+ try{await push('upsert',it);msg=br===2?'เปลี่ยนเป็นถนนแล้ว':'บันทึกสะพานแล้ว'}catch(_){msg='บันทึกไม่สำเร็จ'}
  sig='';try{drawPl()}catch(_){}render()}
 async function doDelete(b){if(!b.rec)return;const id=b.rec.id;const i=PL.findIndex(x=>x.id===id);if(i>=0)PL.splice(i,1);delete DR[b.key];try{lastChg=Date.now()}catch(_){}
- try{await push('delete',{id,name:b.rec.name});msg='Reset · คืนค่าอัตโนมัติแล้ว'}catch(_){msg='Failed · ไม่สำเร็จ'}sig='';try{drawPl()}catch(_){}render()}
+ try{await push('delete',{id,name:b.rec.name});msg='คืนค่าอัตโนมัติแล้ว'}catch(_){msg='ไม่สำเร็จ'}sig='';try{drawPl()}catch(_){}render()}
 function addHere(){const c=wpos(innerWidth/2,innerHeight/2),roads=PL.filter(p=>p.kind==='road'&&p.pts&&p.pts.length>1&&!p.br);let best=null;
  roads.forEach(r=>{const P=pathPts(r),cum=cumOf(P),n=nearOn(P,cum,c[0],c[1]);if(!best||n.d<best.d)best={r,P,cum,...n}});
- if(!best||best.d*sc()>60){msg='No road near the map center · ไม่มีถนนใกล้กลางแผนที่';render();return}
+ if(!best||best.d*sc()>60){msg='ไม่มีถนนใกล้กลางแผนที่';render();return}
  const s0=Math.max(0,best.s-12),s1=Math.min(best.cum[best.cum.length-1],best.s+12),a=at(best.P,best.cum,s0),b2=at(best.P,best.cum,s1),cc=at(best.P,best.cum,best.s),id=newId(),key='m:'+id;
  const it={id,kind:'place',cat:'other',sub:'c:🌉',lvl:'local',rt:'local',nt:'',grp:'',curve:false,color:'',size:1,note:'',name:'สะพาน'+(best.r.name?' '+best.r.name:''),x:cc[0],y:cc[1],pts:[a,b2],br:1,bz:BZ_DEF,bk:key};
- if(!canEdit()){$('#lg').hidden=false;return}upsertLocal(it);push('upsert',it);sig='';sel=key;msg='Bridge added · เพิ่มสะพานแล้ว';render()}
+ if(!canEdit()){$('#lg').hidden=false;return}upsertLocal(it);push('upsert',it);sig='';sel=key;msg='เพิ่มสะพานแล้ว';render()}
 /* ---------- events ---------- */
 BD.addEventListener('click',e=>{const t=e.target.closest('[data-br]');if(!t||!BV)return;const[a,v]=t.dataset.br.split(/:(.*)/s),b=all().find(x=>x.key===sel);
  if(a==='sel'){sel=v;const x=all().find(y=>y.key===v);if(x)frame(x);render()}
- else if(a==='save'&&b)doSave(b,1);else if(a==='toroad'&&b){if(confirm('Convert this bridge to a plain road? · เปลี่ยนสะพานนี้เป็นถนน?'))doSave(b,2)}
- else if(a==='remake'&&b)doDelete(b);else if(a==='reset'&&b)doDelete(b);else if(a==='del'&&b){if(confirm('Delete this bridge? · ลบสะพานนี้?'))doDelete(b)}
+ else if(a==='save'&&b)doSave(b,1);else if(a==='toroad'&&b){if(confirm('เปลี่ยนสะพานนี้เป็นถนน?'))doSave(b,2)}
+ else if(a==='remake'&&b)doDelete(b);else if(a==='reset'&&b)doDelete(b);else if(a==='del'&&b){if(confirm('ลบสะพานนี้?'))doDelete(b)}
  else if(a==='zoom'&&b)frame(b);else if(a==='login'){$('#lg').hidden=false}
  else if(a==='addhere')addHere();else if(a==='close')closeView()});
 BD.addEventListener('input',e=>{if(!BV)return;const t=e.target;

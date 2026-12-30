@@ -18,5 +18,5 @@
   };
   addEventListener('load',check);
   document.addEventListener('visibilitychange',check);
-  setInterval(check,60000);
+  setInterval(check,innerWidth<900?600000:60000);
 })();

@@ -60,7 +60,7 @@ const CATK=CATS.map(c=>['c:'+c[0],CATIC[c[0]]||'pin',c[1],c[2],c[3]]);
 const ALLK=BASE.concat(CATK);
 const LIC=['pin','star','flag','food','bed','bag','health','landmark','cap','coin','gov','worship','leaf','car','house','road','water','mountain'];
 const AOK=['mapPlaces','fataekts','carFMRFT','houses'],FTK=['train','bus','boat','toll'];
-const FTEN={train:'Rail',bus:'Bus',boat:'Ferry',toll:'Expressway'};
+const FTEN={train:'รถไฟ',bus:'รถประจำทาง',boat:'เรือโดยสาร',toll:'ทางด่วน'};
 const ST='ly_cfg';
 let LY={off:{},c:[],solo:'',lab:true,fold:{cats:true}};
 try{const s=JSON.parse(localStorage.getItem(ST)||'null');if(s&&typeof s==='object'){LY.off=s.off||{};LY.c=Array.isArray(s.c)?s.c:[];LY.solo=s.solo||'';LY.lab=s.lab!==false;if(s.fold&&typeof s.fold==='object')LY.fold=s.fold}}catch(_){}
@@ -100,8 +100,8 @@ function applyState(s){if(!s||typeof s!=='object')throw 0;
  (Array.isArray(s.c)?s.c:[]).map(cl).forEach(l=>{const j=LY.c.findIndex(x=>x.i===l.i);if(j>=0)LY.c[j]=l;else LY.c.push(l)});
  LY.solo=LY.c.some(l=>l.i===s.s)?s.s:'';
  lsv();saveAo();if(window.aoSync)aoSync();ui();drawPl()}
-window.lyApply=code=>{if(!code||code===lastCode)return;lastCode=code;try{applyState(JSON.parse(unb(code)));toast('Layers loaded from link · โหลดเลเยอร์จากลิงก์แล้ว')}catch(_){toast('Invalid layer code · รหัสเลเยอร์ไม่ถูกต้อง')}};
-function importText(t){t=(t||'').trim();if(!t)return;try{if(t[0]==='{'){applyState(JSON.parse(t))}else{const m=t.match(/[#&?\/]ly=([A-Za-z0-9_-]+)/),c=m?m[1]:t;applyState(JSON.parse(unb(c)))}toast('Layers imported · นำเข้าเลเยอร์แล้ว');return true}catch(_){toast('Import failed · นำเข้าไม่ได้')}}
+window.lyApply=code=>{if(!code||code===lastCode)return;lastCode=code;try{applyState(JSON.parse(unb(code)));toast('โหลดเลเยอร์จากลิงก์แล้ว')}catch(_){toast('รหัสเลเยอร์ไม่ถูกต้อง')}};
+function importText(t){t=(t||'').trim();if(!t)return;try{if(t[0]==='{'){applyState(JSON.parse(t))}else{const m=t.match(/[#&?\/]ly=([A-Za-z0-9_-]+)/),c=m?m[1]:t;applyState(JSON.parse(unb(c)))}toast('นำเข้าเลเยอร์แล้ว');return true}catch(_){toast('นำเข้าไม่ได้')}}
 
 /* ---------- On/off state ---------- */
 const isOn=id=>id==='tr'?!!ADDONS.fataekts:id==='mp'?!!ADDONS.mapPlaces:id==='car'?!!ADDONS.carFMRFT:id==='hs'?!!ADDONS.houses:id==='lab'?LY.lab:id.startsWith('ft:')?!!(ADDONS.fataekts&&ADDONS.fataekTypes[id.slice(3)]):id.startsWith('u:')?!!(LY.c.find(l=>l.i===id.slice(2))||{}).on:!LY.off[id];
@@ -124,10 +124,10 @@ function allSet(on){
 const B=$('#lyb'),SR=$('#srow-layers'),BD=$('#body');
 let LYV=false,SQ='';
 const gdef=()=>[
- {id:'main',en:'Core Data',th:'ข้อมูลหลัก',ids:['mp','lab','car','hs']},
- {id:'ft',en:'Transit Networks',th:'ระบบขนส่ง (fataekts)',ids:FTK.map(t=>'ft:'+t)},
- {id:'kinds',en:'Feature Types',th:'ชนิดข้อมูลบนแผนที่',ids:BASE.map(a=>a[0])},
- {id:'cats',en:'Place Categories',th:'หมวดสถานที่',ids:CATK.map(a=>a[0])}];
+ {id:'main',en:'',th:'ข้อมูลหลัก',ids:['mp','lab','car','hs']},
+ {id:'ft',en:'',th:'ระบบขนส่ง (fataekts)',ids:FTK.map(t=>'ft:'+t)},
+ {id:'kinds',en:'',th:'ชนิดข้อมูลบนแผนที่',ids:BASE.map(a=>a[0])},
+ {id:'cats',en:'',th:'หมวดสถานที่',ids:CATK.map(a=>a[0])}];
 const gids=id=>id==='u'?LY.c.map(l=>'u:'+l.i):(gdef().find(g=>g.id===id)||{ids:[]}).ids;
 const MAINI={mp:['pin','Map Places','สถานที่ / ถนน / ธรรมชาติ','#2f8a3b'],lab:['label','Area Labels','ชื่อพื้นที่บนแผนที่','#495057'],car:['car','CarFMRFT Vehicles','รถของมูลนิธิ','#e8590c'],hs:['house','Houses','บ้านทั้งหมด','#7048e8']};
 const FTCOL={train:'#364fc7',bus:'#e8590c',boat:'#1c7ed6',toll:'#868e96'};
@@ -142,22 +142,22 @@ let lastSig='',LYS='main';
 const sigOf=()=>{const c={};PL.forEach(p=>{const k=key(p);c[k]=(c[k]||0)+1});return[c,PL.length+'|'+fataekRoutes.length+'|'+JSON.stringify(c)]};
 const tile=(a,ic,en,sub,on,dis)=>`<button class="lytile${on?' on':''}${dis?' dis':''}" ${dis?'disabled aria-disabled="true"':''} data-lya="${a}"><span class="lti2">${ico(ic,26)}</span><b>${en}</b><small>${sub}</small></button>`;
 const gsw=(id,en,th)=>`<div class="lygh2"><div class="lyt2"><b>${en}</b><small>${th}</small></div><label class="sw"><input type="checkbox" data-lyg="${id}" ${gids(id).some(isOn)?'checked':''}><span class="sw-s"></span></label></div>`;
-function title(){const h=SR&&SR.querySelector('h2');if(h)h.innerHTML=LYS==='more'?'More <small style="font-weight:400;color:var(--mut);font-size:13px">เพิ่มเติม</small>':'Layers <small style="font-weight:400;color:var(--mut);font-size:13px">เลเยอร์</small>'}
+function title(){const h=SR&&SR.querySelector('h2');if(h)h.innerHTML=LYS==='more'?'เพิ่มเติม':'เลเยอร์'}
 function render(){if(!LYV)return;title();
  const[cnt,sg]=sigOf();lastSig=sg;
- if(LYS==='main'){BD.innerHTML=`<div class="lyw"><div class="lytiles">${tile('tile:terrain','mountain','Terrain',(window.trIsOn&&window.trIsOn())?'On':'Off',!!(window.trIsOn&&window.trIsOn()),false)}${tile('tile:urban','pin','Urban Plan',(window.upIsOn&&window.upIsOn())?'On':'Off',!!(window.upIsOn&&window.upIsOn()),false)}${tile('tile:transit','train','Transit','fataekts',isOn('tr'),false)}${tile('tile:more','more','More','Data',false,false)}</div><p class="lynote">Urban Plan · ผังเมืองปัจจุบัน: โซนการใช้ที่ดิน ความหนาแน่น เสี่ยงน้ำท่วม และการไหลของน้ำ</p></div>`;return}
+ if(LYS==='main'){BD.innerHTML=`<div class="lyw"><div class="lytiles">${tile('tile:terrain','mountain','ภูมิประเทศ',(window.trIsOn&&window.trIsOn())?'เปิด':'ปิด',!!(window.trIsOn&&window.trIsOn()),false)}${tile('tile:urban','pin','ผังเมือง',(window.upIsOn&&window.upIsOn())?'เปิด':'ปิด',!!(window.upIsOn&&window.upIsOn()),false)}${tile('tile:transit','train','ขนส่ง','fataekts',isOn('tr'),false)}${tile('tile:more','more','เพิ่มเติม','Data',false,false)}</div><p class="lynote">ผังเมืองปัจจุบัน: โซนการใช้ที่ดิน ความหนาแน่น เสี่ยงน้ำท่วม และการไหลของน้ำ</p></div>`;return}
  const solo=LY.solo?LY.c.find(l=>l.i===LY.solo):null;
  let h='<div class="lyw">';
- if(solo)h+=`<div class="lysolo"><span>Isolated: <b>${esc(solo.n)}</b></span><button class="lyb2 a" data-lya="unsolo">Clear</button></div>`;
+ if(solo)h+=`<div class="lysolo"><span>Isolated: <b>${esc(solo.n)}</b></span><button class="lyb2 a" data-lya="unsolo">ล้าง</button></div>`;
  h+=gsw('main','Core Data','ข้อมูลหลัก')+['mp','lab','car','hs'].map(id=>row(id,cnt)).join('');
  h+=gsw('ft','Transit Networks','ระบบขนส่ง (fataekts)')+FTK.map(t=>row('ft:'+t,cnt)).join('');
  const adv=!!LY.fold.advOpen;
- h+=`<div class="lygh" data-lya="fold:advOpen"><span class="lyar">${ico(adv?'chev':'right',14)}</span><div class="lyt2"><b>Advanced</b><small>เลเยอร์ของฉัน · Add-ons · แชร์</small></div></div>`;
+ h+=`<div class="lygh" data-lya="fold:advOpen"><span class="lyar">${ico(adv?'chev':'right',14)}</span><div class="lyt2"><b>ขั้นสูง</b><small>เลเยอร์ของฉัน · ส่วนเสริม · แชร์</small></div></div>`;
  if(adv){
-  h+=`<div class="lygh2"><div class="lyt2"><b>My Layers</b><small>เลเยอร์ของฉัน</small></div><button class="lyb2 a" data-lya="new">${ico('plus',14)}New</button></div>`;
-  h+=LY.c.length?LY.c.map(l=>row('u:'+l.i,cnt,`<button class="lyb2${LY.solo===l.i?' a':''}" data-lya="solo:${l.i}" title="Show only this layer">${ico('eye',14)}Only</button><button class="lyb2" data-lya="zoom:${l.i}" title="Zoom to layer" aria-label="Zoom to layer">${ico('target',14)}</button><button class="lyb2" data-lya="edit:${l.i}" title="Edit" aria-label="Edit">${ico('edit',14)}</button><button class="lyb2" data-lya="share:${l.i}" title="Share this layer" aria-label="Share">${ico('share',14)}</button><button class="lyb2" data-lya="del:${l.i}" title="Delete" aria-label="Delete">${ico('trash',14)}</button>`)).join(''):`<div class="hint" style="margin:6px 4px">No custom layers yet. Tap “New” to group places by type, keyword or manual selection.</div>`;
-  h+=`<div class="lybox"><b>Add-ons · API sources</b><small>เพิ่ม URL Google Apps Script / API เพื่อดึงข้อมูลสถานที่เพิ่มเติม</small><div class="lyimp"><input id="ly-api" placeholder="Paste API / Apps Script URL" autocomplete="off"><button class="lyb2 a" data-lya="addapi">${ico('plus',14)}Add</button></div>${ADDONS.customApis.map((u,i)=>`<div class="lyapi"><span>${esc(u)}</span><button class="lyb2" data-lya="delapi:${i}" aria-label="Remove">${ico('trash',14)}</button></div>`).join('')}<a class="lyext" href="/fataekts" target="_blank" rel="noopener">${ico('ext',14)}fataekts · Official site</a></div>`;
-  h+=`<div class="lysh"><b>Share current layers</b><small>แชร์เลเยอร์ปัจจุบัน — ลิงก์เก็บสถานะเปิด/ปิดและเลเยอร์ที่สร้างไว้</small><div class="act"><button data-lya="copy">${ico('copy',15)}Copy link</button><button data-lya="native">${ico('share',15)}Share</button><button data-lya="json">${ico('down',15)}.json</button></div><div class="lyimp"><input id="ly-imp" placeholder="Paste link / code / JSON to import" autocomplete="off"><button class="lyb2 a" data-lya="imp">Import</button></div></div>`}
+  h+=`<div class="lygh2"><div class="lyt2"><b>เลเยอร์ของฉัน</b><small>เลเยอร์ของฉัน</small></div><button class="lyb2 a" data-lya="new">${ico('plus',14)}New</button></div>`;
+  h+=LY.c.length?LY.c.map(l=>row('u:'+l.i,cnt,`<button class="lyb2${LY.solo===l.i?' a':''}" data-lya="solo:${l.i}" title="แสดงเฉพาะเลเยอร์นี้">${ico('eye',14)}Only</button><button class="lyb2" data-lya="zoom:${l.i}" title="ซูมไปที่เลเยอร์" aria-label="ซูมไปที่เลเยอร์">${ico('target',14)}</button><button class="lyb2" data-lya="edit:${l.i}" title="แก้ไข" aria-label="แก้ไข">${ico('edit',14)}</button><button class="lyb2" data-lya="share:${l.i}" title="แชร์เลเยอร์นี้" aria-label="แชร์">${ico('share',14)}</button><button class="lyb2" data-lya="del:${l.i}" title="ลบ" aria-label="ลบ">${ico('trash',14)}</button>`)).join(''):`<div class="hint" style="margin:6px 4px">ยังไม่มีเลเยอร์ที่สร้างเอง แตะ “สร้างใหม่” เพื่อจัดกลุ่มสถานที่</div>`;
+  h+=`<div class="lybox"><b>ส่วนเสริม · แหล่งข้อมูล API</b><small>เพิ่ม URL Google Apps Script / API เพื่อดึงข้อมูลสถานที่เพิ่มเติม</small><div class="lyimp"><input id="ly-api" placeholder="วางลิงก์ API / Apps Script" autocomplete="off"><button class="lyb2 a" data-lya="addapi">${ico('plus',14)}Add</button></div>${ADDONS.customApis.map((u,i)=>`<div class="lyapi"><span>${esc(u)}</span><button class="lyb2" data-lya="delapi:${i}" aria-label="ลบออก">${ico('trash',14)}</button></div>`).join('')}<a class="lyext" href="/fataekts" target="_blank" rel="noopener">${ico('ext',14)}fataekts · Official site</a></div>`;
+  h+=`<div class="lysh"><b>แชร์เลเยอร์ปัจจุบัน</b><small>แชร์เลเยอร์ปัจจุบัน — ลิงก์เก็บสถานะเปิด/ปิดและเลเยอร์ที่สร้างไว้</small><div class="act"><button data-lya="copy">${ico('copy',15)}Copy link</button><button data-lya="native">${ico('share',15)}Share</button><button data-lya="json">${ico('down',15)}.json</button></div><div class="lyimp"><input id="ly-imp" placeholder="วางลิงก์หรือโค้ดเพื่อนำเข้า" autocomplete="off"><button class="lyb2 a" data-lya="imp">นำเข้า</button></div></div>`}
  h+='</div>';
  const top=BD.scrollTop,a=document.activeElement,aid=a&&a.id&&BD.contains(a)?a.id:'',ss=aid?a.selectionStart:0,v=(aid==='ly-imp'||aid==='ly-api')?a.value:'';
  BD.innerHTML=h;BD.scrollTop=top;
@@ -181,13 +181,13 @@ setInterval(()=>{if(LYV&&sigOf()[1]!==lastSig){const a=document.activeElement;if
 setTimeout(()=>{if(curPage==='Add-ons')goPage('Add-ons')},40);
 
 function setMany(ids,on){ids.forEach(i=>setRaw(i,on));fin()}
-function zoomTo(id){const l=LY.c.find(x=>x.i===id);if(!l)return;const a=PL.filter(p=>match(l,p));if(!a.length){toast('No items in this layer yet · ยังไม่มีรายการในเลเยอร์นี้');return}
+function zoomTo(id){const l=LY.c.find(x=>x.i===id);if(!l)return;const a=PL.filter(p=>match(l,p));if(!a.length){toast('ยังไม่มีรายการในเลเยอร์นี้');return}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;a.forEach(p=>{const pts=(p.pts&&p.pts.length)?p.pts:[[p.x,p.y]];pts.forEach(q=>{x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])})});
  const w=Math.max(x1-x0,40),h=Math.max(y1-y0,40);fit({x:x0-(w-(x1-x0))/2,y:y0-(h-(y1-y0))/2,w,h},1.4)}
 BD.addEventListener('change',e=>{if(!e.target.closest('.lyw'))return;const t=e.target.closest('[data-lyt]');if(t)toggle(t.dataset.lyt,t.checked);const g=e.target.closest('[data-lyg]');if(g)setMany(gids(g.dataset.lyg),g.checked)});
 BD.addEventListener('input',e=>{if(e.target.id==='ly-s'){SQ=e.target.value;render()}});
-function addApi(){const i=BD.querySelector('#ly-api'),val=i?i.value.trim():'';if(!val)return;if(ADDONS.customApis.includes(val)){toast('API already added · มี API นี้อยู่แล้ว');return}
- ADDONS.customApis.push(val);saveAo();render();toast('API added · เพิ่ม API เรียบร้อยแล้ว');if(ADDONS.mapPlaces&&typeof pull==='function')pull()}
+function addApi(){const i=BD.querySelector('#ly-api'),val=i?i.value.trim():'';if(!val)return;if(ADDONS.customApis.includes(val)){toast('มี API นี้อยู่แล้ว');return}
+ ADDONS.customApis.push(val);saveAo();render();toast('เพิ่ม API เรียบร้อยแล้ว');if(ADDONS.mapPlaces&&typeof pull==='function')pull()}
 BD.addEventListener('click',e=>{if(!e.target.closest('.lyw'))return;const b=e.target.closest('[data-lya]');if(!b)return;const[a,v]=b.dataset.lya.split(':');
  if(a==='tile'){if(v==='terrain'){if(window.trToggle)window.trToggle();render()}else if(v==='urban'){closeView();if(window.upToggle)window.upToggle()}else if(v==='transit')toggle('tr',!isOn('tr'));else if(v==='more'){LYS='more';render()}}
  else if(a==='medit'){closeView();if(window.meOpen)window.meOpen()}
@@ -199,36 +199,36 @@ BD.addEventListener('click',e=>{if(!e.target.closest('.lyw'))return;const b=e.ta
  else if(a==='zoom')zoomTo(v);
  else if(a==='solo'){LY.solo=LY.solo===v?'':v;lsv();ui();drawPl()}
  else if(a==='unsolo'){LY.solo='';lsv();ui();drawPl()}
- else if(a==='share'){const l=window.lyLink(v);if(l.length>6000)toast('Link is very long — try exporting .json · ลิงก์ยาวมาก');shareLink(l)}
- else if(a==='del'){const l=LY.c.find(x=>x.i===v);if(l&&confirm('Delete layer "'+l.n+'"? · ลบเลเยอร์นี้?')){LY.c=LY.c.filter(x=>x.i!==v);if(LY.solo===v)LY.solo='';lsv();ui();drawPl()}}
- else if(a==='copy'){const l=link();if(l.length>6000)toast('Link is very long · ลิงก์ยาวมาก');copy(l,'Layer link copied · คัดลอกลิงก์เลเยอร์แล้ว')}
+ else if(a==='share'){const l=window.lyLink(v);if(l.length>6000)toast('ลิงก์ยาวมาก');shareLink(l)}
+ else if(a==='del'){const l=LY.c.find(x=>x.i===v);if(l&&confirm('ลบเลเยอร์ "'+l.n+'"? · ลบเลเยอร์นี้?')){LY.c=LY.c.filter(x=>x.i!==v);if(LY.solo===v)LY.solo='';lsv();ui();drawPl()}}
+ else if(a==='copy'){const l=link();if(l.length>6000)toast('ลิงก์ยาวมาก');copy(l,'คัดลอกลิงก์เลเยอร์แล้ว')}
  else if(a==='native')shareLink(link());
  else if(a==='json')save('layers.json',JSON.stringify(lst(),null,1),'application/json');
  else if(a==='imp'){const i=BD.querySelector('#ly-imp');if(i&&importText(i.value))i.value=''}
  else if(a==='addapi')addApi();
- else if(a==='delapi'){ADDONS.customApis.splice(+v,1);saveAo();render();toast('API removed · ลบ API แล้ว')}});
+ else if(a==='delapi'){ADDONS.customApis.splice(+v,1);saveAo();render();toast('ลบ API แล้ว')}});
 BD.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='ly-imp'){e.preventDefault();const b=BD.querySelector('[data-lya=imp]');b&&b.click()}else if(e.target.id==='ly-api'){e.preventDefault();addApi()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(M&&!M.hidden)closeEd();else if(LYV){if(LYS==='more'){LYS='main';render()}else closeView()}});
 
 /* ---------- Layer editor ---------- */
 let E=null;const M=$('#lye');
 const kn=p=>(ALLK.find(a=>a[0]===key(p))||[0,'','','Other'])[3];
-function cnt(){const n=PL.filter(p=>match(E,p)).length;$('#lye-cnt').textContent=PL.length?'Matches '+n+' items right now · ตรงกับ '+n+' รายการ':'No place data loaded yet — enable Map Places first · ยังไม่มีข้อมูลสถานที่'}
+function cnt(){const n=PL.filter(p=>match(E,p)).length;$('#lye-cnt').textContent=PL.length?'Matches '+n+' ตรงกับ '+n+' รายการ':'ยังไม่มีข้อมูลสถานที่'}
 function pick(){const q=($('#lye-s').value||'').trim().toLowerCase(),a=PL.filter(p=>!q||txt(p).includes(q)).slice(0,60);
- $('#lye-pl').innerHTML=a.length?a.map(p=>`<label class="lyp1"><input type="checkbox" data-d="${esc(p.id)}" ${E.d.includes(p.id)?'checked':''}><span>${esc(p.name||'(untitled)')}</span><small>${esc(kn(p))}</small></label>`).join(''):'<div class="hint">No items found · ไม่พบรายการ</div>';
+ $('#lye-pl').innerHTML=a.length?a.map(p=>`<label class="lyp1"><input type="checkbox" data-d="${esc(p.id)}" ${E.d.includes(p.id)?'checked':''}><span>${esc(p.name||'(untitled)')}</span><small>${esc(kn(p))}</small></label>`).join(''):'<div class="hint">ไม่พบรายการ</div>';
  $('#lye-dn').textContent='· '+E.d.length+' selected'}
 function openEd(id){const src=id&&LY.c.find(l=>l.i===id);E=src?JSON.parse(JSON.stringify(src)):cl({i:'l'+Date.now().toString(36),n:'',e:'pin',col:'#e8590c',rc:0,k:[],q:'',d:[],on:1});E._new=!src;
  M.hidden=false;
- M.innerHTML=`<div class="fl"><div class="smh"><h2>${E._new?'New layer · สร้างเลเยอร์ใหม่':'Edit layer · แก้ไขเลเยอร์'}</h2><button class="lyb2" id="lye-x" aria-label="Close">${ico('x',16)}</button></div><div class="fm" style="margin:10px 0 6px">
- <label>Layer name · ชื่อเลเยอร์<input id="lye-n" maxlength="40" value="${esc(E._new?'':E.n)}" placeholder="e.g. Recommended restaurants"></label>
- <div class="lyt">Icon · ไอคอน</div><div class="lyic">${LIC.map(k=>`<label class="lyi"><input type="radio" name="lye-ic" value="${k}" ${E.e===k?'checked':''}>${ico(k,18)}</label>`).join('')}</div>
- <label class="lyrc"><input type="checkbox" id="lye-rc" ${E.rc?'checked':''}><span>Recolor items · ทับสีรายการด้วยสีนี้</span><input type="color" id="lye-c" value="${/^#[0-9a-f]{6}$/i.test(E.col)?E.col:'#e8590c'}"></label>
- <div class="lyt">Include types · ประเภทที่รวมเข้ามา <small>(none selected = any type)</small></div>
+ M.innerHTML=`<div class="fl"><div class="smh"><h2>${E._new?'สร้างเลเยอร์ใหม่':'แก้ไขเลเยอร์'}</h2><button class="lyb2" id="lye-x" aria-label="ปิด">${ico('x',16)}</button></div><div class="fm" style="margin:10px 0 6px">
+ <label>ชื่อเลเยอร์<input id="lye-n" maxlength="40" value="${esc(E._new?'':E.n)}" placeholder="เช่น ร้านอาหารแนะนำ"></label>
+ <div class="lyt">ไอคอน</div><div class="lyic">${LIC.map(k=>`<label class="lyi"><input type="radio" name="lye-ic" value="${k}" ${E.e===k?'checked':''}>${ico(k,18)}</label>`).join('')}</div>
+ <label class="lyrc"><input type="checkbox" id="lye-rc" ${E.rc?'checked':''}><span>ทับสีรายการด้วยสีนี้</span><input type="color" id="lye-c" value="${/^#[0-9a-f]{6}$/i.test(E.col)?E.col:'#e8590c'}"></label>
+ <div class="lyt">ประเภทที่รวมเข้ามา <small>(ไม่เลือก = ทุกประเภท)</small></div>
  <div class="lych">${ALLK.map(a=>`<label class="lyc"><input type="checkbox" data-k="${a[0]}" ${E.k.includes(a[0])?'checked':''}>${ico(a[1],14)}${esc(a[3])}</label>`).join('')}</div>
- <label>Keyword in name / notes · คำค้น<input id="lye-q" value="${esc(E.q)}" placeholder="e.g. noodle"></label>
- <div class="lyt">Pick items manually · เลือกรายการเอง <small id="lye-dn"></small></div><input id="lye-s" placeholder="Search items to pick…" autocomplete="off"><div id="lye-pl"></div>
+ <label>คำค้น<input id="lye-q" value="${esc(E.q)}" placeholder="เช่น ก๋วยเตี๋ยว"></label>
+ <div class="lyt">เลือกรายการเอง <small id="lye-dn"></small></div><input id="lye-s" placeholder="ค้นหารายการที่ต้องการ…" autocomplete="off"><div id="lye-pl"></div>
  <div class="hint" id="lye-cnt"></div></div>
- <div class="act"><button id="lye-ok">Save · บันทึก</button><button id="lye-cancel">Cancel · ยกเลิก</button></div></div>`;
+ <div class="act"><button id="lye-ok">บันทึก</button><button id="lye-cancel">ยกเลิก</button></div></div>`;
  pick();cnt();setTimeout(()=>{const n=$('#lye-n');n&&n.focus()},50)}
 function closeEd(){M.hidden=true;M.innerHTML='';E=null}
 if(M){
@@ -243,14 +243,14 @@ if(M){
   else if(t.dataset.d){const d=t.dataset.d;E.d=t.checked?E.d.concat(d):E.d.filter(x=>x!==d);$('#lye-dn').textContent='· '+E.d.length+' selected';cnt()}});
  M.addEventListener('click',e=>{const t=e.target;
   if(t===M||t.closest('#lye-x')||t.id==='lye-cancel')closeEd();
-  else if(t.id==='lye-ok'){if(!(E.n||'').trim()){toast('Enter a layer name · ตั้งชื่อเลเยอร์ก่อน');return}
-   if(!E.k.length&&!(E.q||'').trim()&&!E.d.length){toast('Choose a type, keyword or items · เลือกประเภท คำค้น หรือรายการ');return}
+  else if(t.id==='lye-ok'){if(!(E.n||'').trim()){toast('ตั้งชื่อเลเยอร์ก่อน');return}
+   if(!E.k.length&&!(E.q||'').trim()&&!E.d.length){toast('เลือกประเภท คำค้น หรือรายการ');return}
    const o=cl(E),j=LY.c.findIndex(l=>l.i===o.i);if(j>=0)LY.c[j]=o;else LY.c.push(o);
-   lsv();closeEd();ui();drawPl();toast('Layer saved · บันทึกเลเยอร์ "'+o.n+'" แล้ว')}})}
+   lsv();closeEd();ui();drawPl();toast('บันทึกเลเยอร์ "'+o.n+'" แล้ว')}})}
 
 /* ---------- Share-sheet row ---------- */
 const SM=$('#sm');if(SM)SM.addEventListener('click',e=>{const b=e.target.closest('[data-sa]');if(!b)return;const a=b.dataset.sa;
- if(a==='lyc')copy(link(),'Layer link copied · คัดลอกลิงก์เลเยอร์แล้ว');else if(a==='lyn')shareLink(link())});
+ if(a==='lyc')copy(link(),'คัดลอกลิงก์เลเยอร์แล้ว');else if(a==='lyn')shareLink(link())});
 
 /* ---------- Mobile: search bar on top, Navigate button ---------- */
 const TB=document.createElement('div');TB.id='topbar';document.body.appendChild(TB);
@@ -268,19 +268,18 @@ ui();
 /* ================= Name-change notice ================= */
 (function(){
 const RN=[
- {from:'จังหวัดเลิกโง่',to:'จังหวัดสุริยศรี'},
- {from:'เขตเลิกโง่',to:'เขตเพชรรัตนบุรี'},
- {from:'เขตประหารชีวิต',to:'เขตศรีสาคร'},
- {from:'เขตเลิกเหลี่ยม',to:'เขตสถิตสุนทร'},
- {from:'เขต49 (ราษฎรบุรี)',to:'เขตขอนแก้ว'}
+ ['จังหวัดโยดก','จังหวัดสาทรบุรี'],
+ ['เขตสมองแตก','เขตไม้ศาล'],
+ ['เขตไส้ติ่งแตก','เขตสาครบุรี'],
+ ['เขตทะเลเปรี้ยว','เขตคลองสากใต้']
 ];
-const ID='rn-rename-v2';
+const ID='rn-rename-v3';
 const KEY='rn_seen';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(_){return[]}};
 function show(){if(seen().includes(ID)||document.getElementById('rnn'))return;
  const d=document.createElement('div');d.id='rnn';d.className='fl';d.setAttribute('role','alert');
  d.style.cssText='max-height:70vh;overflow:auto';
- d.innerHTML=`<div class="rni">${window.lyIco('info',22)}</div><div class="rnb"><b>แจ้งการเปลี่ยนชื่อ · Name change notice</b>${RN.map(r=>`<p>${esc(r.from)} เปลี่ยนชื่อเป็น <b>${esc(r.to)}</b></p>`).join('')}<button id="rnok">รับทราบ · Acknowledge</button></div>`;
+ d.innerHTML=`<div class="rni">${window.lyIco('info',22)}</div><div class="rnb"><b>แจ้งการเปลี่ยนแปลงพื้นที่</b>${RN.map(([a,b])=>`<p>${a} เปลี่ยนชื่อเป็น <b>${b}</b></p>`).join('')}<p>ยุบ<b>เขตกล้วยแตก</b> รวมเข้ากับ <b>เขตคลองสากใต้</b> ใช้รหัสไปรษณีย์ <b>20330</b> (ยกเลิกรหัส 20331)</p><button id="rnok">รับทราบ</button></div>`;
  document.body.appendChild(d);
  document.getElementById('rnok').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(seen().concat(ID)))}catch(_){}d.remove()}}
 setTimeout(show,900);

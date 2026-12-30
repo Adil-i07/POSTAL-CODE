@@ -11,7 +11,7 @@ function fbox(i){let b=FBX.get(i);if(b)return b;let a=Infinity,c=Infinity,d=-Inf
 const TWC=new Map(),TWX=document.createElement('canvas').getContext('2d');
 const tw=(t,f)=>{let w=TWC.get(t);if(w===undefined){TWX.font='600 100px '+getComputedStyle(document.getElementById('pl')).fontFamily;w=TWX.measureText(t).width/100;TWC.set(t,w)}return w*f};
 document.fonts&&document.fonts.ready.then(()=>{TWC.clear();drawPl()});
-function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?64:130,MAXR=MOB?130:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
+function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?36:130,MAXR=MOB?80:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
  /* มีตำแหน่งเดียวใต้ไอคอน ถ้าชน (รวมระยะเว้น) ไม่แสดงชื่อเลย */
  const lab=(x,y,n,f,r,style)=>{const w=tw(n.replace(/&(amp|lt|gt|quot|#39);/g,'x'),f),ty=y+r+3/s+f*.7,b=[x-w/2-6/s,ty-f*.7-3/s,x+w/2+6/s,ty+f*.7+3/s];if(hit(b))return'';occ.push(b);return`<text x="${x}" y="${ty}" font-size="${f}" stroke-width="${3.2/s}" style="${style||''}">${n}</text>`};
  /* ชื่อตามแนวเส้น: เอียงตามถนน ไม่กลับหัว หลบโค้งหักศอกและของที่วางไว้แล้ว */
@@ -73,7 +73,7 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
  const list=PL.slice();if(roadEditing()&&FORM.p.pts&&FORM.p.pts.length>1){const k=list.findIndex(a=>a.id===FORM.p.id);k<0?list.push({...FORM.p,id:'tmp'}):list[k]=FORM.p}
  list.filter(p=>p.kind==='nature'&&p.nt==='bay'&&p.pts&&p.pts.length>=3&&seen(p)).forEach(p=>{const D=pathC(p.pts,p.curve),n=esc(p.name||''),col=p.color||'var(--wt)',st=p.color?`color-mix(in srgb,${p.color} 60%,#000)`:'var(--wtc)',cx=p.pts.reduce((a,q)=>a+q[0],0)/p.pts.length,cy=p.pts.reduce((a,q)=>a+q[1],0)/p.pts.length;
   bay+=`<g class="pm" data-id="${p.id}"><path d="${D}" style="fill:${col};fill-opacity:.78;stroke:${st};pointer-events:none" stroke-width="${2/s}" stroke-linejoin="round"/><path d="${D}" fill="none" stroke="transparent" stroke-width="${12/s}" style="pointer-events:stroke"/></g>`;
-  if(n)LQ.push({k:1.5,f:()=>lab(cx,cy,n,12*(p.size||1)/s,-6/s,'font-style:italic')})});
+  if(n)LQ.push({k:1.5,f:()=>lab(cx,cy,n,9*(p.size||1)/s,-6/s,'font-style:italic')})});
  list.filter(p=>isLine(p)&&p.pts&&p.pts.length>1&&seen(p)).sort((a,b)=>tOf(b).k-tOf(a).k||(b.size||1)-(a.size||1)).forEach(p=>{const t=tOf(p)||RT.local,A=p.kind==='road'?RD:WT;if(W>t.vw&&!(FORM&&FORM.p.id===p.id))return;if(QK&&t.k<3&&p.kind==='road'&&!isFm(p))return;
   const wpx=t.w*zf*(p.size||1),w=wpx/s,D=pathD(p.pts,p.curve),n=esc(p.name||''),pts=p.pts[p.pts.length-1][0]<p.pts[0][0]?p.pts.slice().reverse():p.pts,id='rp'+p.id;let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
   if(FLT&&!isFm(p)&&(L*s<4||++nr>MAXR))return;
@@ -91,7 +91,7 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
   occ.push([p.x-r,p.y-r,p.x+r,p.y+r]);
   if(mt){const q=r*1.25,col=p.color||'#8d6e63';mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${q+6/s}" fill="transparent"/><path d="M${p.x-q} ${p.y+q*.7}L${p.x} ${p.y-q}L${p.x+q} ${p.y+q*.7}Z" fill="${col}" stroke="#fff" stroke-width="${1.6/s}" stroke-linejoin="round"/><path d="M${p.x-q*.32} ${p.y-q*.35}L${p.x} ${p.y-q}L${p.x+q*.32} ${p.y-q*.35}L${p.x+q*.1} ${p.y-q*.2}L${p.x-q*.12} ${p.y-q*.3}Z" fill="#fff"/></g>`}
   else mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${r+6/s}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.color||c[3]}" stroke="#fff" stroke-width="${2/s}"/>${r*s>=8?`${window.emjPin(p,r)||`<text x="${p.x}" y="${p.y}" font-size="${r*((icOf(p)&&icSeg(icOf(p)).length>1)?.8:1.15)}" style="stroke:none">${esc(pinIc(p))}</text>`}`:''}</g>`;
-  if(n)LQ.push({k:isFm(p)?9:L.k,f:()=>lab(p.x,p.y,n,L.f*sz*(L.k>=3?1.08:1)/s,mt?r*1.1:r,L.k>=3?'font-weight:800':'')})});
+  if(n)LQ.push({k:isFm(p)?9:L.k,f:()=>lab(p.x,p.y,n,L.f*sz*(L.k>=3?1.08:.72)/s,mt?r*1.1:r,L.k>=3?'font-weight:800':'')})});
  let names='';LQ.sort((a,b)=>b.k-a.k).forEach(q=>names+=q.f());
  /* ชื่อเขต/แขวง (ชั้นพื้นหลัง) ซ่อนเมื่อชนกับสิ่งที่สำคัญกว่า */
  document.querySelectorAll('#lb text:not(.st)').forEach(e=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),f=+e.getAttribute('font-size'),w=tw(e.textContent,f),b=[x-w/2,y-f*.6,x+w/2,y+f*.6],h=hit(b);e.style.display=h?'none':'';if(!h)occ.push(b)});
@@ -159,8 +159,10 @@ $('#body').addEventListener('click',e=>{if(!FORM)return;const x=e.target.closest
 // ซิงค์กับ Google Apps Script (โพลลิ่งต่อเนื่อง)
 const post=(b,pw=PW)=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw})}).then(r=>r.json());
 const wire=it=>({id:it.id,kind:it.kind,name:it.name,note:it.note||'',x:it.x,y:it.y,pts:it.pts||[],meta:{grp:it.grp||'',nt:it.nt||'',curve:!!it.curve,lvl:it.lvl,cat:it.cat,sub:it.sub,rt:it.rt,color:it.color||'',size:it.size||1,br:it.br||0,bz:it.bz||0,bk:it.bk||''}});
+const OLDN=[['สมองแตก','ไม้ศาล'],['ไส้ติ่งแตก','สาครบุรี'],['ทะเลเปรี้ยว','คลองสากใต้'],['กล้วยแตก','คลองสากใต้'],['โยดก','สาทรบุรี']];
+function newName(s){return typeof s==='string'?OLDN.reduce((t,[a,b])=>t.split(a).join(b),s):s}
 const unwire=r=>{const o={...r,...(r.meta||{})};delete o.meta;if(o.kind==='shop'){o.kind='place';o.cat=o.cat||'shopping';o.sub=o.sub||'supermarket'}else if(o.kind==='other'){o.kind='place';o.cat='other';o.sub='general'}
- o.lvl=LV[o.lvl]?o.lvl:'local';o.rt=RT[o.rt]?o.rt:'local';o.cat=o.cat||'other';o.size=+o.size||1;o.curve=!!o.curve;o.nt=o.nt||'';o.grp=o.grp||'';o.pts=o.pts||[];o.br=+o.br||0;o.bz=+o.bz||0;o.bk=o.bk||'';return o};
+ o.lvl=LV[o.lvl]?o.lvl:'local';o.rt=RT[o.rt]?o.rt:'local';o.cat=o.cat||'other';o.size=+o.size||1;o.curve=!!o.curve;o.nt=o.nt||'';o.grp=o.grp||'';o.name=newName(o.name);o.note=newName(o.note);o.pts=o.pts||[];o.br=+o.br||0;o.bz=+o.bz||0;o.bk=o.bk||'';return o};
 let BKON=0,BKWARN=0;
 // ===== BACKUP PLACES: ใช้ไฟล์ "Untitled spreadsheet - places.csv" เท่านั้น (วางโฟลเดอร์เดียวกับหน้านี้) =====
 // ไม่มีข้อมูลสำรองฝังในหน้า · ยังดึง API ตามปกติ — พอ API ตอบแล้วจะใช้ข้อมูลจาก API แทนเสมอ
@@ -221,7 +223,7 @@ async function push(act,item){const op=act==='delete'?'ลบ':'บันทึ�
  try{const j=await post({action:act,item:wire(item)});if(j.ok){apply(j.rev,j.items);apiSave(op,it0,'Map Places',true)}else apiSave(op,it0,'Map Places',false,j.err||'ไม่สำเร็จ')}catch(_){apiSave(op,it0,'Map Places',false,'เชื่อมต่อไม่ได้')}inflight--}
 async function pull(){if(!API||pulling||inflight||!ADDONS.mapPlaces||moving())return;pulling=1;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);let okp=0;try{const j=await(await fetch(API+'?action=list&rev='+rev,{cache:'no-store',signal:ac.signal})).json();if(j.ok){okp=1;BKON=0;BKAPI=1;if(!j.same&&!inflight)apply(j.rev,j.items)}}catch(_){}clearTimeout(tm);if(okp)apiOk('Map Places');else{apiFail('Map Places',!!BKON);if(!BKAPI)bkLoad()}pulling=0}
 // ความเร็วโพลล์: เร็ว (POLL_FAST) เมื่อมีการใช้งาน/แก้ไข/มีการเปลี่ยนแปลงล่าสุด, ช้าลง (POLL_IDLE) เมื่อเงียบ เพื่อไม่ให้โควตา Apps Script หมด
-const POLL_FAST=700,POLL_IDLE=4000;let act=Date.now();
+const SLOW=matchMedia('(max-width:900px)').matches,POLL_FAST=SLOW?3000:700,POLL_IDLE=SLOW?15000:4000;let act=Date.now();
 ['pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,()=>{act=Date.now()},{passive:true}));
 async function loop(){for(;;){const busy=ED.on||Date.now()-act<20000||Date.now()-lastChg<60000;await pull();if(ADDONS.fataekts&&Date.now()-lastFt>8000) await pullFataekRoutes();await new Promise(r=>setTimeout(r,document.hidden?5000:busy?POLL_FAST:POLL_IDLE))}}
 const hideLd=()=>{const l=$('#ld');if(l){l.classList.add('x');setTimeout(()=>l.remove(),600)}};setTimeout(hideLd,9000);

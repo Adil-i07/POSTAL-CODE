@@ -549,3 +549,11 @@ body:has(#lg:not([hidden])) #rc,body:has(#sm:not([hidden])) #rc,body:has(#ec:not
 #upp .ups label{display:flex;gap:8px;align-items:center;font-size:12.5px}#upp .ups input{flex:1;accent-color:var(--ac)}#upp .ups small{color:var(--mut);font-size:11px}
 #upp .upb a.upw{display:flex;align-items:center;justify-content:center;height:42px;min-width:42px;border-radius:14px;border:1px solid var(--bd);background:var(--row);text-decoration:none;font-size:19px}
 #upp .upb a.upw[hidden]{display:none}
+
+/* มือถือ: ตัดเอฟเฟกต์ที่กินเครื่อง */
+@media(max-width:900px){
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.fl,#sh,.zh,#godock,#gobar{background:var(--card-solid,var(--paper))!important}
+#body>*{animation:none}
+.p:hover .f{filter:none}
+}

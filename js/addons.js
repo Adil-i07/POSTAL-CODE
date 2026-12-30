@@ -25,7 +25,7 @@ window.aoApplyUrl=function(){
  let q='';if(location.search.length>1&&!/[?&]edit\b/.test(location.search))q=location.search.slice(1);else{const h=location.hash||'',i=h.indexOf('?');if(i>=0)q=h.slice(i+1)}
  try{q=decodeURIComponent(q)}catch(_){}q=q.replace(/\s/g,'+');const m=q.match(/^[+\-]{1,4}/);if(!m)return;
  const c=m[0];AO_KEYS.forEach((k,i)=>{if(c[i]==='+'||c[i]==='-')aoSet(k,c[i]==='+')});saveAo();capsuleSync()};
-function capsuleSync(){[['lgcar','carFMRFT','CarFMRFT · รถของมูลนิธิ'],['lghome','houses','houses · บ้านทั้งหมด']].forEach(([id,k,t])=>{const e=document.getElementById(id);if(!e)return;e.classList.toggle('xoff',!ADDONS[k]);e.classList.toggle('xon',!!ADDONS[k]);e.title=t+(ADDONS[k]?' (เปิดอยู่ — แตะเพื่อปิด)':' (ปิดอยู่ — แตะเพื่อเปิด)')})}
+function capsuleSync(){[['lgcar','carFMRFT','รถของมูลนิธิ'],['lghome','houses','houses · บ้านทั้งหมด']].forEach(([id,k,t])=>{const e=document.getElementById(id);if(!e)return;e.classList.toggle('xoff',!ADDONS[k]);e.classList.toggle('xon',!!ADDONS[k]);e.title=t+(ADDONS[k]?' (เปิดอยู่ — แตะเพื่อปิด)':' (ปิดอยู่ — แตะเพื่อเปิด)')})}
 function toggleAddon(k,label){aoSet(k,!ADDONS[k]);saveAo();aoSync();toast((ADDONS[k]?'เปิด ':'ปิด ')+label+' บนแผนที่');if(curPage==='Add-ons')panel()}
 document.addEventListener('click',e=>{
  const t=e.target.closest&&e.target.closest('#lgcar,#lghome,#ec-car,#ec-home');if(!t)return;e.preventDefault();e.stopPropagation();

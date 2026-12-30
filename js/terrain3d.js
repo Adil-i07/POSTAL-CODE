@@ -210,7 +210,7 @@ b3.addEventListener('pointercancel',()=>{bd=null;tip.style.display='none'});
 function set3D(on){if(!on){selId=null;selPt=null}if(on&&!T.on){T.on=true}if(on)ensureT();T.phT=on?55:0;if(!on)T.thT=0;applyMode();saveView();need();refreshTile()}
 /* ---------- compass: tap = Reset view · drag = rotate/tilt 3D ---------- */
 const gc=document.createElement('div');gc.className='fl grp';
-gc.innerHTML='<button id="bcmp" aria-label="Reset view" title="Reset view · ลากเพื่อหมุนแผนที่ 3D"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2"/><g id="cmpn"><path d="M12 3.6l3.1 8.4H8.9z" fill="#e03131" stroke="none"/><path d="M12 20.4L8.9 12h6.2z" fill="currentColor" fill-opacity=".5" stroke="none"/></g><circle cx="12" cy="12" r="1.5" fill="var(--paper)" stroke="none"/></svg></button>';
+gc.innerHTML='<button id="bcmp" aria-label="รีเซ็ตมุมมอง" title="ลากเพื่อหมุนแผนที่ 3D"><svg class="i" viewBox="0 0 24 24" style="width:24px;height:24px"><circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2"/><g id="cmpn"><path d="M12 3.6l3.1 8.4H8.9z" fill="#e03131" stroke="none"/><path d="M12 20.4L8.9 12h6.2z" fill="currentColor" fill-opacity=".5" stroke="none"/></g><circle cx="12" cy="12" r="1.5" fill="var(--paper)" stroke="none"/></svg></button>';
 g3.parentNode.insertBefore(gc,g3);
 const bc=gc.firstChild,cmpN=bc.querySelector('#cmpn');let cmpA=null,cmpD=null;
 function updCompass(){const a=Math.round(T.th*10)/10;if(a!==cmpA){cmpA=a;cmpN.setAttribute('transform','rotate('+a+' 12 12)')}bc.classList.toggle('dim',!(T.on&&(T.phT>.5||T.ph>.5)))}

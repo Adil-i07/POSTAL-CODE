@@ -1,12 +1,12 @@
 const DATA = [
   {district:1, provName:"นครราชธานี", areaCode:"101", entries:[{zip:"10101",name:"วังฯ"},{zip:"10102",name:"เวียง"},{zip:"10103",name:"คลัง"},{zip:"10104",name:"ประชาธิป"},{zip:"10105",name:"พรศรีแผ่นดิน"},{zip:"10106",name:"โรงพยาบาล"},{zip:"10107",name:"รถราง"},{zip:"10108",name:"ไฟฟ้าสถิต"},{zip:"10109",name:"รัฐสภาเก่า"}]},
   {district:1, provName:"ราษฎรมณฑล", areaCode:"102", entries:[{zip:"10210",name:"บางแตงโม"},{zip:"10211",name:"บางแมวโต"},{zip:"10212",name:"มาลีวง"},{zip:"10213",name:"ยูเรนัส"},{zip:"10214",name:"สัมพันธไมต"},{zip:"10215",name:"พระอาทิตย์"},{zip:"10216",name:"วงรี"},{zip:"10217",name:"ตลาดวงรี"},{zip:"10218",name:"ผีเปรต"},{zip:"10219",name:"พันเก้าเล่า"},{zip:"10220",name:"เรือนจำ"},{zip:"10221",name:"ธนาคารกลาง"},{zip:"10222",name:"เสรีฝาแตก"},{zip:"10223",name:"ชาตินิยม"},{zip:"10224",name:"สังคมนิยม"},{zip:"10225",name:"อนุรักษ์นิยม"}]},
-  {district:2, provName:"สลัมคลองเจ๋ง", areaCode:"203", entries:[{zip:"20326",name:"กะสี"},{zip:"20327",name:"อำเภอเมือง"},{zip:"20328",name:"คลองเจ๋ง"},{zip:"20329",name:"ขอนแก้ว"},{zip:"20330",name:"ทะเลเปรี้ยว"},{zip:"20331",name:"กล้วยแตก"}]},
+  {district:2, provName:"สลัมคลองเจ๋ง", areaCode:"203", entries:[{zip:"20326",name:"กะสี"},{zip:"20327",name:"อำเภอเมือง"},{zip:"20328",name:"คลองเจ๋ง"},{zip:"20329",name:"ขอนแก้ว"},{zip:"20330",name:"คลองสากใต้"}]},
   {district:2, provName:"เขาเจ๋ง", areaCode:"204", entries:[{zip:"20432",name:"บายาโดลิด"},{zip:"20433",name:"หลุมริม"},{zip:"20434",name:"ด้านขนาน"}]},
   {district:2, provName:"ต้มยำไก่", areaCode:"205", entries:[{zip:"20535",name:"กลีเจ๋ง"},{zip:"20536",name:"กลีดำ"},{zip:"20537",name:"กลีโอ้ล"},{zip:"20538",name:"กลีเปรียว"},{zip:"20539",name:"กลีแดง"}]},
   {district:2, provName:"โอ้ลลิ่ง", areaCode:"206", entries:[{zip:"20640",name:"หลอกูด"},{zip:"20641",name:"หลอ"},{zip:"20642",name:"โอ้ลซิ่ง"},{zip:"20643",name:"โอ้ลวิ่ง"}]},
   {district:2, provName:"สุริยศรี", areaCode:"207", entries:[{zip:"20744",name:"เพชรรัตนบุรี"},{zip:"20745",name:"สถิตสุนทร"},{zip:"20746",name:"ศรีสาคร"}]},
-  {district:2, provName:"โยดก", areaCode:"208", entries:[{zip:"20847",name:"ไส้ติ่งแตก"},{zip:"20848",name:"สมองแตก"}]},
+  {district:2, provName:"สาทรบุรี", areaCode:"208", entries:[{zip:"20847",name:"สาครบุรี"},{zip:"20848",name:"ไม้ศาล"}]},
   {district:2, provName:"กรุงเจ๋ง", areaCode:"209", entries:[{zip:"20949",name:"กรุงเจ๋ง"},{zip:"20950",name:"อาณานิคม"},{zip:"20951",name:"ส้มปอด"}]},
   {district:3, provName:"งอ", areaCode:"310", entries:[{zip:"31052",name:"งอ"},{zip:"31053",name:"งอลวง"}]},
   {district:3, provName:"พรศรี", areaCode:"311", entries:[{zip:"31154",name:"พระพร"},{zip:"31155",name:"ศรีบุแม่"},{zip:"31156",name:"มุมปาน"}]},
@@ -33,7 +33,7 @@ const OUT={
 12:["1065,70 1095,45 1150,35 1200,40 1258,38 1190,150 1130,125 1075,100"],
 13:["1210,665 1235,645 1275,650 1290,690 1275,720 1235,725 1210,700"]};
 const DS={
-2:[[905,303,968,410],[968,303,1088,410],[1088,303,1148,410],[905,410,1030,485],[1030,410,1112,485],[1112,410,1148,485]],
+2:[[905,303,968,410],[968,303,1088,410],[1088,303,1148,410],[905,410,1030,485],[1030,410,1148,485]],
 3:["543,345 570,290 610,235 670,190 675,198 735,285 720,340 720,345","675,198 670,190 740,160 810,153 783,300 735,285","735,285 783,300 783,345 720,345 720,340"],
 4:[[612,345,738,408],[612,408,738,487],[612,487,738,565],[612,565,738,637],[612,637,738,675]],
 5:[[480,345,612,408],[480,408,612,487],[480,487,612,565],[480,565,612,655]],
@@ -97,7 +97,7 @@ function labels(){OCC=[];const s=sc(),o=[],E=(t,x,y,fs)=>{OCC.push([x-t.length*.
  const showAll=vb.w<460;
  DATA.forEach((p,i)=>{const b=PB[i],on=sel.i===i||showAll;
   if(on){C[i].forEach((c,j)=>{const x=c.cx,y=c.cy;if(x<vb.x-vb.w*.6||x>vb.x+vb.w*1.6||y<vb.y-vb.h*.6||y>vb.y+vb.h*1.6)return;
-    const t=p.entries[j].name,fs=Math.min(11.5/s,c.lw*1.2/(t.length*.6));if(fs*s>=5)E(t,x,y,fs)})}
+    const t=p.entries[j].name,fs=Math.min((innerWidth<900?9:11)/s,c.lw*1.2/(t.length*.6));if(fs*s>=5)E(t,x,y,fs)})}
   if(sel.i!==i&&!showAll){const fs=(i>1?13:11)/s,w=p.provName.length*.6*fs;if(w<=b.w*1.05){const l=LP[i]||[b.x+b.w/2,b.y+b.h/2];E(p.provName,l[0],l[1],fs)}}});
  FV.forEach(c=>{const z=Z[c];if(!z)return;const[i,j]=z,l=j==null?(LP[i]||[PB[i].x+PB[i].w/2,PB[i].y+PB[i].h/2]):[C[i][j].cx,C[i][j].cy];o.push(`<text class="st" x="${l[0]}" y="${l[1]-15/s}" font-size="${16/s}" stroke-width="${3/s}">★</text>`)});
  lb.innerHTML=o.join('')}
@@ -177,12 +177,12 @@ function drawMs(){const s=sc(),g=$('#ms');let h='',tot=0,ar=0;
  g.innerHTML=h;if(ms)$('#mv').textContent=mp.length>1?'รวม '+fmt(tot)+(ar?' · พื้นที่ '+fmtA(ar):''):'แตะแผนที่เพื่อวางจุด'}
 function openMore(){}
 function setMeas(on){if(on)openMore();ms=on;if(!on)mp=[];svg.classList.toggle('svgm',on);$('#ru').classList.toggle('a',on);$('#mc').hidden=!on;drawMs()}
-function setFs(on){if(on)openMore();fs=on;document.body.classList.toggle('fs',on);$('#fsb').innerHTML=FI[+on]+'<span>Full screen</span>';
+function setFs(on){if(on)openMore();fs=on;document.body.classList.toggle('fs',on);$('#fsb').innerHTML=FI[+on]+'<span>เต็มจอ</span>';
  try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(_){}refit()}
 const FI=['<svg class="i" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>','<svg class="i" viewBox="0 0 24 24"><path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M15 4v3.5A1.5 1.5 0 0 0 16.5 9H20M20 15h-3.5a1.5 1.5 0 0 0-1.5 1.5V20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"/></svg>'];
 function shareView(){openShare()}
 
-// ระบบ Add-ons State
+// ระบบ ส่วนเสริม State
 let ADDONS = {
   mapPlaces: true,
   fataekts: false,
@@ -203,7 +203,7 @@ function addonsHtml(){
   return `
   <div class="ao-box">
     <div class="sw-row">
-      <b>Map Places</b>
+      <b>สถานที่บนแผนที่</b>
       <label class="sw"><input type="checkbox" id="sw-mp" ${ADDONS.mapPlaces?'checked':''}><span class="sw-s"></span></label>
     </div>
     <small style="color:var(--mut)">แสดงข้อมูลสถานที่บนแผนที่หลัก</small>
@@ -245,7 +245,7 @@ function addonsHtml(){
   </div>
 
   <div class="ao-box">
-    <b>ลิงก์การตั้งค่า Add-ons</b>
+    <b>ลิงก์การตั้งค่า ส่วนเสริม</b>
     <small style="color:var(--mut);display:block;margin-top:2px">ลำดับ: Map Places, fataekts, CarFMRFT, houses (+ เปิด / − ปิด) เช่น ?++-- = เปิด Map Places, fataekts</small>
     <code id="ao-link">${window.aoUrl?aoUrl():''}</code>
     <div class="act" style="margin:0"><button class="sb2" id="ao-copy" style="height:36px;padding:0 14px">คัดลอกลิงก์</button><button class="sb2" id="ao-share" style="height:36px;padding:0 14px">แชร์ลิงก์</button></div>
@@ -300,7 +300,7 @@ window.delCustomApi = idx => {
   toast('ลบ API แล้ว');
 };
 
-function panel(){const B=$('#body'),qv=qi.value.trim().toLowerCase();if(!qi.value&&document.activeElement!==qi&&typeof setSearch==='function')setSearch(false);let h='';$('#cl').hidden=!qv;tabUI();syncEd();if(FORM){B.innerHTML=formHtml();return}if(ED.on&&ED.auth&&ED.msel&&!qv){B.innerHTML=mergeHtml();return}
+function panel(){const B=$('#body'),qv=qi.value.trim().toLowerCase().replace('20331','20330').replace(/กล้วยแตก|ทะเลเปรี้ยว/,'คลองสากใต้').replace('สมองแตก','ไม้ศาล').replace('ไส้ติ่งแตก','สาครบุรี').replace('โยดก','สาทรบุรี');if(!qi.value&&document.activeElement!==qi&&typeof setSearch==='function')setSearch(false);let h='';$('#cl').hidden=!qv;tabUI();syncEd();if(FORM){B.innerHTML=formHtml();return}if(ED.on&&ED.auth&&ED.msel&&!qv){B.innerHTML=mergeHtml();return}
  if(window.xPanel&&xPanel(B))return;
  if(curPage==='go'){$('#srow-main').style.display='none';$('#srow-addons').style.display='none';$('#srow-go').style.display='flex';if(window.goPanel)goPanel(B);return}
  if(curPage==='Add-ons'){
@@ -359,7 +359,7 @@ svg.onclick=e=>{if(drag){drag=false;return}if(curPage==='go'&&window.goTap&&goTa
  lt=now;lx=e.clientX;ly=e.clientY;const c=e.target.closest('.c');
  pend=setTimeout(()=>{pend=0;if(!c)return select(null,null,DT.matches?undefined:0);const i=+c.dataset.i,j=+c.dataset.j;select(i,sel.i===i?j:null,1)},260)};
 const zc=f=>{const r=R0();cancelAnimationFrame(anim);zoomAt(f,r.left+(DT.matches&&st&&!fs?384+(r.width-384)/2:r.width/2),r.top+(DT.matches||fs?r.height/2:(r.height-Math.min(vis(st),r.height*.55))/2))};
-$('#ru').onclick=()=>setMeas(!ms);$('#mx').onclick=()=>setMeas(false);$('#mu').onclick=()=>{mp.pop();drawMs()};$('#fsb').onclick=()=>setFs(!fs);$('#shb').onclick=shareView;$('#fsb').innerHTML=FI[0]+'<span>Full screen</span>';document.onfullscreenchange=()=>{if(!document.fullscreenElement&&fs)setFs(false)};addEventListener('keydown',e=>{if(e.key==='Escape'){if(ms)setMeas(false);else if(fs)setFs(false)}});
+$('#ru').onclick=()=>setMeas(!ms);$('#mx').onclick=()=>setMeas(false);$('#mu').onclick=()=>{mp.pop();drawMs()};$('#fsb').onclick=()=>setFs(!fs);$('#shb').onclick=shareView;$('#fsb').innerHTML=FI[0]+'<span>เต็มจอ</span>';document.onfullscreenchange=()=>{if(!document.fullscreenElement&&fs)setFs(false)};addEventListener('keydown',e=>{if(e.key==='Escape'){if(ms)setMeas(false);else if(fs)setFs(false)}});
 $('#zi').onclick=()=>zc(1.6);$('#zo').onclick=()=>zc(1/1.6);$('#zr').onclick=()=>select(null);
 $('#hp').onclick=()=>{const h=$('#hc');h.hidden=!h.hidden;$('#hp').classList.toggle('a',!h.hidden)};$('#fx').onclick=()=>setFs(false);$('#fx').innerHTML=FI[1];$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.t)};
 const rs=()=>{RR=null;geo();setSt(st,1);upd();reqR(1)};
@@ -372,19 +372,19 @@ const PH='d903e4ea3ddfda42a12af1555221b32f47a2bf6b2ce15f1af42987d417a7d51a',KS={
 const LV={national:{n:'ระดับประเทศ',r:15,f:14,w:2400,k:4},major:{n:'สำคัญขนาดใหญ่',r:12,f:12.5,w:900,k:3},local:{n:'ท้องถิ่น',r:9.5,f:11.5,w:450,k:2},poi:{n:'จุดสนใจทั่วไป',r:7.5,f:10.5,w:220,k:1}};
 const RT={highway:{n:'ทางหลวง',w:9,k:4,vw:2400,c:'#f2a33a',cs:'#b5701a'},main:{n:'ถนนสายหลัก',w:7,k:3,vw:1100,c:'#ffd76a',cs:'#c9a227'},secondary:{n:'ถนนสายรอง',w:5.5,k:2,vw:700,c:'#ffffff',cs:'#9fb09f'},local:{n:'ถนนท้องถิ่น',w:3.8,k:1,vw:400,c:'#ffffff',cs:'#b9c4b9'}};
 const CATS=[
-['food','อาหารและเครื่องดื่ม','Food and Drink','#e8590c','🍽️',[['restaurant','ร้านอาหาร'],['cafe','คาเฟ่'],['bar','บาร์'],['bakery','เบเกอรี่'],['fast_food_restaurant','ฟาสต์ฟู้ด'],['ice_cream_shop','ร้านไอศกรีม'],['coffee_shop','ร้านกาแฟ']]],
-['automotive','ยานพาหนะและเดินทาง','Automotive','#495057','🚗',[['gas_station','ปั๊มน้ำมัน'],['electric_vehicle_charging_station','สถานีชาร์จ EV'],['car_repair','อู่ซ่อมรถ'],['parking','ที่จอดรถ'],['car_rental','เช่ารถ']]],
-['lodging','ที่พักและโรงแรม','Lodging','#7048e8','🏨',[['hotel','โรงแรม'],['resort_hotel','รีสอร์ท'],['hostel','โฮสเทล'],['campground','ลานกางเต็นท์'],['bed_and_breakfast','เบด แอนด์ เบรกฟาสต์']]],
-['shopping','ร้านค้าและบริการ','Shopping & Services','#1c7ed6','🛍️',[['supermarket','ซูเปอร์มาร์เก็ต'],['shopping_mall','ห้างสรรพสินค้า'],['convenience_store','ร้านสะดวกซื้อ'],['clothing_store','ร้านเสื้อผ้า'],['laundry','ร้านซักรีด'],['hair_salon','ร้านทำผม']]],
-['health','การแพทย์และสุขภาพ','Health and Wellness','#e03131','🏥',[['hospital','โรงพยาบาล'],['pharmacy','ร้านขายยา'],['dentist','ทันตแพทย์'],['doctor','คลินิก/แพทย์'],['spa','สปา'],['gym','ฟิตเนส']]],
-['entertainment','บันเทิงและสันทนาการ','Entertainment & Recreation','#d6336c','🎡',[['amusement_park','สวนสนุก'],['movie_theater','โรงภาพยนตร์'],['park','สวนสาธารณะ'],['zoo','สวนสัตว์'],['aquarium','พิพิธภัณฑ์สัตว์น้ำ'],['night_club','ไนต์คลับ']]],
-['culture','สถานที่ท่องเที่ยวและวัฒนธรรม','Culture & Attractions','#9c36b5','🖼️',[['museum','พิพิธภัณฑ์'],['art_gallery','หอศิลป์'],['tourist_attraction','สถานที่ท่องเที่ยว'],['historical_landmark','โบราณสถาน/จุดสำคัญ']]],
-['education','การศึกษา','Education','#f08c00','🎓',[['primary_school','โรงเรียนประถม'],['secondary_school','โรงเรียนมัธยม'],['university','มหาวิทยาลัย'],['library','ห้องสมุด']]],
-['finance','การเงิน','Finance','#2f9e44','🏦',[['bank','ธนาคาร'],['atm','ตู้ ATM'],['accounting','สำนักงานบัญชี']]],
-['government','หน่วยงานรัฐและสาธารณูปโภค','Government & Facilities','#364fc7','🏛️',[['police','สถานีตำรวจ'],['post_office','ที่ทำการไปรษณีย์'],['fire_station','สถานีดับเพลิง'],['embassy','สถานทูต'],['city_hall','ศาลากลาง/ที่ว่าการ'],['public_bathroom','ห้องน้ำสาธารณะ']]],
-['worship','ศาสนสถาน','Places of Worship','#c2a000','🛐',[['buddhist_temple','วัดพุทธ'],['church','โบสถ์'],['mosque','มัสยิด'],['hindu_temple','เทวสถานฮินดู']]],
-['nature','ธรรมชาติ','Natural Features','#2b8a3e','🌿',[['beach','ชายหาด'],['mountain_peak','ยอดเขา'],['lake','ทะเลสาบ'],['river','แม่น้ำ'],['national_park','อุทยานแห่งชาติ']]],
-['other','อื่นๆ','Other','#868e96','📍',[['general','ทั่วไป']]]];
+['food','อาหารและเครื่องดื่ม','','#e8590c','🍽️',[['restaurant','ร้านอาหาร'],['cafe','คาเฟ่'],['bar','บาร์'],['bakery','เบเกอรี่'],['fast_food_restaurant','ฟาสต์ฟู้ด'],['ice_cream_shop','ร้านไอศกรีม'],['coffee_shop','ร้านกาแฟ']]],
+['automotive','ยานพาหนะและเดินทาง','','#495057','🚗',[['gas_station','ปั๊มน้ำมัน'],['electric_vehicle_charging_station','สถานีชาร์จ EV'],['car_repair','อู่ซ่อมรถ'],['parking','ที่จอดรถ'],['car_rental','เช่ารถ']]],
+['lodging','ที่พักและโรงแรม','','#7048e8','🏨',[['hotel','โรงแรม'],['resort_hotel','รีสอร์ท'],['hostel','โฮสเทล'],['campground','ลานกางเต็นท์'],['bed_and_breakfast','เบด แอนด์ เบรกฟาสต์']]],
+['shopping','ร้านค้าและบริการ','','#1c7ed6','🛍️',[['supermarket','ซูเปอร์มาร์เก็ต'],['shopping_mall','ห้างสรรพสินค้า'],['convenience_store','ร้านสะดวกซื้อ'],['clothing_store','ร้านเสื้อผ้า'],['laundry','ร้านซักรีด'],['hair_salon','ร้านทำผม']]],
+['health','การแพทย์และสุขภาพ','','#e03131','🏥',[['hospital','โรงพยาบาล'],['pharmacy','ร้านขายยา'],['dentist','ทันตแพทย์'],['doctor','คลินิก/แพทย์'],['spa','สปา'],['gym','ฟิตเนส']]],
+['entertainment','บันเทิงและสันทนาการ','','#d6336c','🎡',[['amusement_park','สวนสนุก'],['movie_theater','โรงภาพยนตร์'],['park','สวนสาธารณะ'],['zoo','สวนสัตว์'],['aquarium','พิพิธภัณฑ์สัตว์น้ำ'],['night_club','ไนต์คลับ']]],
+['culture','สถานที่ท่องเที่ยวและวัฒนธรรม','','#9c36b5','🖼️',[['museum','พิพิธภัณฑ์'],['art_gallery','หอศิลป์'],['tourist_attraction','สถานที่ท่องเที่ยว'],['historical_landmark','โบราณสถาน/จุดสำคัญ']]],
+['education','การศึกษา','','#f08c00','🎓',[['primary_school','โรงเรียนประถม'],['secondary_school','โรงเรียนมัธยม'],['university','มหาวิทยาลัย'],['library','ห้องสมุด']]],
+['finance','การเงิน','','#2f9e44','🏦',[['bank','ธนาคาร'],['atm','ตู้ ATM'],['accounting','สำนักงานบัญชี']]],
+['government','หน่วยงานรัฐและสาธารณูปโภค','','#364fc7','🏛️',[['police','สถานีตำรวจ'],['post_office','ที่ทำการไปรษณีย์'],['fire_station','สถานีดับเพลิง'],['embassy','สถานทูต'],['city_hall','ศาลากลาง/ที่ว่าการ'],['public_bathroom','ห้องน้ำสาธารณะ']]],
+['worship','ศาสนสถาน','','#c2a000','🛐',[['buddhist_temple','วัดพุทธ'],['church','โบสถ์'],['mosque','มัสยิด'],['hindu_temple','เทวสถานฮินดู']]],
+['nature','ธรรมชาติ','','#2b8a3e','🌿',[['beach','ชายหาด'],['mountain_peak','ยอดเขา'],['lake','ทะเลสาบ'],['river','แม่น้ำ'],['national_park','อุทยานแห่งชาติ']]],
+['other','อื่นๆ','','#868e96','📍',[['general','ทั่วไป']]]];
 const catOf=id=>CATS.find(c=>c[0]===id)||CATS[12];
 const IC_PAL='😀 😍 🥰 😎 🤩 😇 🤔 😴 ❤️ 💛 💚 💙 💜 🔥 ✨ 🌟 ⭐ 💯 🏠 🏡 🏢 🏬 🏪 🏫 🏥 🏦 🏨 🏰 ⛪ 🕌 🛕 ⛩️ 🕍 🚗 🚌 🚕 🏍️ 🚲 🚆 ✈️ 🚢 ⛽ 🅿️ 🚏 🚉 🍜 🍚 🍔 🍕 🍟 🌮 🍣 🍰 🍩 🍦 ☕ 🍺 🍷 🥤 🍎 🍌 🍉 🥭 🌳 🌴 🌲 🌵 🌸 🌻 🌈 ⛰️ 🏝️ 🏖️ 🌊 💧 🐶 🐱 🐔 🐟 🐘 📦 📚 🎓 💼 💊 🔧 🔨 💡 📷 🎵 🎮 ⚽ 🏀 🏊 💈 🧺 🛒 🎁 🔔 🔑 🚻 🚰 ♿ ℹ️ ⚠️ ❗ ❓ ✅ ❌ 📍 🚩 🏁'.split(' ');
 const icSeg=s=>{s=String(s||'');try{return Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),x=>x.segment)}catch(_){return Array.from(s)}};
