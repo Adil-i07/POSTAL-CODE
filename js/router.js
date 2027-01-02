@@ -253,7 +253,7 @@ function stepsOf(r){
 const S={pts:[{},{}],mode:'rec',obj:'t',use:{road:true,train:true,bus:true,boat:true,other:true},noToll:false,routes:[],sel:0,focus:-1,cfg:0,__r:0,panel:'',_steps:[]};
 /* รถชิดขวา: เลื่อนเส้นไปด้านขวาของทิศเดินทาง */
 const keepRight=(g,d)=>g.map((p,i)=>{const a=g[i-1]||p,b=g[i+1]||p,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*d,p[1]+dx/l*d]});
-const COL={bike:'#7c3aed',car:'#1a73e8',walk:'#5f6368'};
+const COL={bike:'#c2410c',car:'#1a73e8',walk:'#5f6368'};
 let built=0,gsig='',calcT=0,entered=0,rq=0,sgList=[],sgFor=-1,ftSig='',ftT=0;
 let FTAPI2=0;
 async function ftBackup2(){if(FTAPI2||FT.length)return;try{const r=await fetch(encodeURI(FT_CSV),{cache:'no-store'});if(!r.ok)return;const it=ftCsvItems(await r.text());if(!it.length||FTAPI2||FT.length)return;FT=it;gsig='';if(curPage==='go'){ensureGraph();if(built)renderModes();if(S.cfg)renderChips();if(S.pts.every(p=>p.x!=null))recalc()}}catch(_){}}

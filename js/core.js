@@ -384,7 +384,8 @@ const CATS=[
 ['government','หน่วยงานรัฐและสาธารณูปโภค','','#364fc7','🏛️',[['police','สถานีตำรวจ'],['post_office','ที่ทำการไปรษณีย์'],['fire_station','สถานีดับเพลิง'],['embassy','สถานทูต'],['city_hall','ศาลากลาง/ที่ว่าการ'],['public_bathroom','ห้องน้ำสาธารณะ']]],
 ['worship','ศาสนสถาน','','#c2a000','🛐',[['buddhist_temple','วัดพุทธ'],['church','โบสถ์'],['mosque','มัสยิด'],['hindu_temple','เทวสถานฮินดู']]],
 ['nature','ธรรมชาติ','','#2b8a3e','🌿',[['beach','ชายหาด'],['mountain_peak','ยอดเขา'],['lake','ทะเลสาบ'],['river','แม่น้ำ'],['national_park','อุทยานแห่งชาติ']]],
-['other','อื่นๆ','','#868e96','📍',[['general','ทั่วไป']]]];
+['other','อื่นๆ','','#868e96','📍',[['general','ทั่วไป']]],
+['bikepark','จุดจอดรถทีบ','Bike parking','#f97316','🚲',[['bikepark','จุดจอดรถทีบ']]]];
 const catOf=id=>CATS.find(c=>c[0]===id)||CATS[12];
 const IC_PAL='😀 😍 🥰 😎 🤩 😇 🤔 😴 ❤️ 💛 💚 💙 💜 🔥 ✨ 🌟 ⭐ 💯 🏠 🏡 🏢 🏬 🏪 🏫 🏥 🏦 🏨 🏰 ⛪ 🕌 🛕 ⛩️ 🕍 🚗 🚌 🚕 🏍️ 🚲 🚆 ✈️ 🚢 ⛽ 🅿️ 🚏 🚉 🍜 🍚 🍔 🍕 🍟 🌮 🍣 🍰 🍩 🍦 ☕ 🍺 🍷 🥤 🍎 🍌 🍉 🥭 🌳 🌴 🌲 🌵 🌸 🌻 🌈 ⛰️ 🏝️ 🏖️ 🌊 💧 🐶 🐱 🐔 🐟 🐘 📦 📚 🎓 💼 💊 🔧 🔨 💡 📷 🎵 🎮 ⚽ 🏀 🏊 💈 🧺 🛒 🎁 🔔 🔑 🚻 🚰 ♿ ℹ️ ⚠️ ❗ ❓ ✅ ❌ 📍 🚩 🏁'.split(' ');
 const icSeg=s=>{s=String(s||'');try{return Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s),x=>x.segment)}catch(_){return Array.from(s)}};
