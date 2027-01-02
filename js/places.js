@@ -11,7 +11,19 @@ function fbox(i){let b=FBX.get(i);if(b)return b;let a=Infinity,c=Infinity,d=-Inf
 const TWC=new Map(),TWX=document.createElement('canvas').getContext('2d');
 const tw=(t,f)=>{let w=TWC.get(t);if(w===undefined){TWX.font='600 100px '+getComputedStyle(document.getElementById('pl')).fontFamily;w=TWX.measureText(t).width/100;TWC.set(t,w)}return w*f};
 document.fonts&&document.fonts.ready.then(()=>{TWC.clear();drawPl()});
-function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?36:130,MAXR=MOB?80:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='';
+/* ---------- สีถนน / เลนจักรยาน (รถทีบ) / ไฮไลต์ ---------- */
+const BIKE_C='#12a150';
+const strokeP=(D,c,w,x='')=>`<path d="${D}" fill="none" style="stroke:${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+/* bike: 'lane' = เลนขวาปลอดภัย (รถชิดขวา จึงเป็นขอบถนนทั้งสองทิศ) · 'all' = ปลอดภัยทั้งถนน */
+function roadPaint(D,w,c,bike,s){const on=!!window.BIKEV;
+ if(bike==='lane')return strokeP(D,BIKE_C,w)+strokeP(D,on?'#d5d9de':c,w*(on?.44:.66));
+ if(bike==='all')return on?strokeP(D,BIKE_C,w):strokeP(D,c,w)+strokeP(D,BIKE_C,w*.28,`stroke-dasharray="${7/s} ${6/s}"`);
+ return strokeP(D,on?'#c3c8cf':c,w,on?'opacity=".55"':'')}
+const haloPath=(D,w,s)=>strokeP(D,'#1c7ed6',w+12/s,'stroke-opacity=".55"')+strokeP(D,'#fff',w+4/s);
+const deckD=b=>'M'+b.deck.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+const bridgePaint=(q,s)=>{const D=deckD(q.b),cut='style="stroke-linecap:butt"';return`<g pointer-events="none"><path d="${D}" fill="none" stroke="#6b7280" stroke-width="${q.w+4/s}" ${cut}/><path d="${D}" fill="none" stroke="#f3f4f6" stroke-width="${q.w+2/s}" ${cut}/>${roadPaint(D,q.w*.86,q.c,q.bk,s)}</g>`};
+function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth),MOB=innerWidth<900,MAXM=MOB?36:130,MAXR=MOB?80:240,pillOcc=[],mo=[],rlo=[],isFm=p=>!!(FORM&&FORM.p&&FORM.p.id===p.id),seen=p=>inCv(p,CVB,PAD),occ=[],PQ=[],LQ=[],seenRd={},hit=r=>occ.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]),zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35))),RD={c:[],f:[],t:[]},WT={c:[],f:[],t:[]};let nm=0,nr=0,hl='',dn={},gr='',bay='',defs='',mk='',pv='',hs='',fataekHtml='',top='',topN='';
+ const BKV=!!window.BIKEV,BRS=window.BR?BR.list():[],LVK=[],BQ=[];
  /* มีตำแหน่งเดียวใต้ไอคอน ถ้าชน (รวมระยะเว้น) ไม่แสดงชื่อเลย */
  const lab=(x,y,n,f,r,style)=>{const w=tw(n.replace(/&(amp|lt|gt|quot|#39);/g,'x'),f),ty=y+r+3/s+f*.7,b=[x-w/2-6/s,ty-f*.7-3/s,x+w/2+6/s,ty+f*.7+3/s];if(hit(b))return'';occ.push(b);return`<text x="${x}" y="${ty}" font-size="${f}" stroke-width="${3.2/s}" style="${style||''}">${n}</text>`};
  /* ชื่อตามแนวเส้น: เอียงตามถนน ไม่กลับหัว หลบโค้งหักศอกและของที่วางไว้แล้ว */
@@ -74,14 +86,17 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
  list.filter(p=>p.kind==='nature'&&p.nt==='bay'&&p.pts&&p.pts.length>=3&&seen(p)).forEach(p=>{const D=pathC(p.pts,p.curve),n=esc(p.name||''),col=p.color||'var(--wt)',st=p.color?`color-mix(in srgb,${p.color} 60%,#000)`:'var(--wtc)',cx=p.pts.reduce((a,q)=>a+q[0],0)/p.pts.length,cy=p.pts.reduce((a,q)=>a+q[1],0)/p.pts.length;
   bay+=`<g class="pm" data-id="${p.id}"><path d="${D}" style="fill:${col};fill-opacity:.78;stroke:${st};pointer-events:none" stroke-width="${2/s}" stroke-linejoin="round"/><path d="${D}" fill="none" stroke="transparent" stroke-width="${12/s}" style="pointer-events:stroke"/></g>`;
   if(n)LQ.push({k:1.5,f:()=>lab(cx,cy,n,9*(p.size||1)/s,-6/s,'font-style:italic')})});
- list.filter(p=>isLine(p)&&p.pts&&p.pts.length>1&&seen(p)).sort((a,b)=>tOf(b).k-tOf(a).k||(b.size||1)-(a.size||1)).forEach(p=>{const t=tOf(p)||RT.local,A=p.kind==='road'?RD:WT;if(W>t.vw&&!(FORM&&FORM.p.id===p.id))return;if(QK&&t.k<3&&p.kind==='road'&&!isFm(p))return;
-  const wpx=t.w*zf*(p.size||1),w=wpx/s,D=pathD(p.pts,p.curve),n=esc(p.name||''),pts=p.pts[p.pts.length-1][0]<p.pts[0][0]?p.pts.slice().reverse():p.pts,id='rp'+p.id;let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-  if(FLT&&!isFm(p)&&(L*s<4||++nr>MAXR))return;
+ list.filter(p=>isLine(p)&&p.pts&&p.pts.length>1&&seen(p)).sort((a,b)=>tOf(b).k-tOf(a).k||(b.size||1)-(a.size||1)).forEach(p=>{const t=tOf(p)||RT.local,A=p.kind==='road'?RD:WT;const bk=p.kind==='road'?p.bike||'':'',bv=BKV&&!!bk;if(W>t.vw&&!bv&&!(FORM&&FORM.p.id===p.id))return;if(QK&&t.k<3&&p.kind==='road'&&!isFm(p)&&!bv)return;
+  const wpx=Math.max(t.w*zf*(p.size||1),bv?5:0),w=wpx/s,D=pathD(p.pts,p.curve),n=esc(p.name||''),pts=p.pts[p.pts.length-1][0]<p.pts[0][0]?p.pts.slice().reverse():p.pts,id='rp'+p.id;let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  if(FLT&&!isFm(p)&&!bv&&(L*s<4||++nr>MAXR))return;
   const cs=p.color?`color-mix(in srgb,${p.color} 55%,#000)`:t.cs,cf=p.color||t.c;
   if(ED.msel&&ED.sel.includes(p.id))hl+=`<path d="${D}" fill="none" stroke="#ff922b" stroke-opacity=".75" stroke-width="${w+9/s}" stroke-linecap="round" stroke-linejoin="round"/>`;
   A.c.push(`<path d="${D}" fill="none" style="stroke:${cs}" stroke-width="${w+2.4/s}" stroke-linecap="round" stroke-linejoin="round"/>`);
-  A.f.push(`<g class="pm" data-id="${p.id}"><path d="${D}" fill="none" stroke="transparent" stroke-width="${Math.max(wpx,16)/s}" stroke-linecap="round"/><path d="${D}" fill="none" style="stroke:${cf}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></g>`);
-  const fp=Math.min(14,Math.max(wpx*.72,8.5+t.k*.5));if(n&&wpx>=3&&!(p.grp&&dn[p.grp]))LQ.push({k:t.k+.2,f:()=>{const f=fp/s,sp=along(pts,L,p.name||'',f);if(!sp.length)return'';if(p.grp)dn[p.grp]=1;
+  const body=p.kind==='road'?roadPaint(D,w,cf,bk,s):`<path d="${D}" fill="none" style="stroke:${cf}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+   A.f.push(`<g class="pm" data-id="${p.id}"><path d="${D}" fill="none" stroke="transparent" stroke-width="${Math.max(wpx,16)/s}" stroke-linecap="round"/>${body}</g>`);
+   if(p.kind==='road'){LVK.push(t.k);BRS.filter(b=>b.rid===p.id).forEach(b=>BQ.push({b,k:t.k,w,c:cf,bk}))}
+   if(isFm(p))top+=haloPath(D,w,s)+body;
+  const fp=Math.min(14,Math.max(wpx*.72,8.5+t.k*.5));if(n&&wpx>=3&&!(p.grp&&dn[p.grp]))LQ.push({fm:isFm(p),k:isFm(p)?9:t.k+.2,f:()=>{const f=fp/s,sp=along(pts,L,p.name||'',f);if(!sp.length)return'';if(p.grp)dn[p.grp]=1;
    return sp.map((o,i)=>{const pid=id+'_'+i;defs+=`<path id="${pid}" d="${pathD(o.rev?pts.slice().reverse():pts,p.curve)}" fill="none"/>`;return`<text stroke-width="${3/s}" style="font-size:${f}px;fill:${t.tc||'var(--tx)'};font-weight:${t.k>2?700:600}"><textPath href="#${pid}" startOffset="${(o.rev?1-o.fr:o.fr)*100}%">${n}</textPath></text>`}).join('')}})});
  PL.filter(p=>(p.kind==='place'||(p.kind==='nature'&&p.nt==='mountain'))&&W<=(LV[p.lvl]||LV.local).w&&(!QK||(LV[p.lvl]||LV.local).k>=3||isFm(p))&&seen(p)).sort((a,b)=>(LV[b.lvl]||LV.local).k-(LV[a.lvl]||LV.local).k||(b.size||1)-(a.size||1)).forEach(p=>{
   const L=LV[p.lvl]||LV.local,c=catOf(p.cat),sz=p.size||1,r=L.r*sz*(L.k>=3?1.08:L.k<2?.9:1)/s,n=esc(p.name||''),mt=p.kind==='nature';
@@ -91,15 +106,21 @@ function drawPl(){const s=sc(),W=vb.w,CVB=setCov(),PAD=40/s,FLT=!(ED.on&&ED.auth
   occ.push([p.x-r,p.y-r,p.x+r,p.y+r]);
   if(mt){const q=r*1.25,col=p.color||'#8d6e63';mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${q+6/s}" fill="transparent"/><path d="M${p.x-q} ${p.y+q*.7}L${p.x} ${p.y-q}L${p.x+q} ${p.y+q*.7}Z" fill="${col}" stroke="#fff" stroke-width="${1.6/s}" stroke-linejoin="round"/><path d="M${p.x-q*.32} ${p.y-q*.35}L${p.x} ${p.y-q}L${p.x+q*.32} ${p.y-q*.35}L${p.x+q*.1} ${p.y-q*.2}L${p.x-q*.12} ${p.y-q*.3}Z" fill="#fff"/></g>`}
   else mk+=`<g class="pm" data-id="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${r+6/s}" fill="transparent"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${p.color||c[3]}" stroke="#fff" stroke-width="${2/s}"/>${r*s>=8?`${window.emjPin(p,r)||`<text x="${p.x}" y="${p.y}" font-size="${r*((icOf(p)&&icSeg(icOf(p)).length>1)?.8:1.15)}" style="stroke:none">${esc(pinIc(p))}</text>`}`:''}</g>`;
-  if(n)LQ.push({k:isFm(p)?9:L.k,f:()=>lab(p.x,p.y,n,L.f*sz*(L.k>=3?1.08:.72)/s,mt?r*1.1:r,L.k>=3?'font-weight:800':'')})});
- let names='';LQ.sort((a,b)=>b.k-a.k).forEach(q=>names+=q.f());
+   if(isFm(p)){const j=mk.lastIndexOf('<g class="pm"');top+=mk.slice(j);mk=mk.slice(0,j)}
+  if(n)LQ.push({fm:isFm(p),k:isFm(p)?9:L.k,f:()=>lab(p.x,p.y,n,L.f*sz*(L.k>=3?1.08:.72)/s,mt?r*1.1:r,L.k>=3?'font-weight:800':'')})});
+ let names='';LQ.forEach(q=>{const h=q.f();q.fm?topN+=h:names+=h});
+ /* สะพาน: วาดในระดับเดียวกับถนนของสะพาน (ถนนระดับสูงกว่ายังอยู่ด้านบน) */
+ BRS.filter(b=>!b.rid&&W<=RT.local.vw).forEach(b=>BQ.push({b,k:RT.local.k,w:RT.local.w*zf/s,c:RT.local.c,bk:''}));
+ const selBr=window.BR&&BR.sel();
+ BQ.sort((a,b)=>a.k-b.k).forEach(q=>{const h=bridgePaint(q,s);let i=LVK.findIndex(k=>k<=q.k);if(i<0)i=LVK.length;RD.f.splice(i,0,h);LVK.splice(i,0,q.k);if(q.b.key===selBr)top+=haloPath(deckD(q.b),q.w,s)+h});
  /* ชื่อเขต/แขวง (ชั้นพื้นหลัง) ซ่อนเมื่อชนกับสิ่งที่สำคัญกว่า */
  document.querySelectorAll('#lb text:not(.st)').forEach(e=>{const x=+e.getAttribute('x'),y=+e.getAttribute('y'),f=+e.getAttribute('font-size'),w=tw(e.textContent,f),b=[x-w/2,y-f*.6,x+w/2,y+f*.6],h=hit(b);e.style.display=h?'none':'';if(!h)occ.push(b)});
+ document.querySelectorAll('#brg').forEach(e=>e.remove());
  if(ED.pts.length)pv=`<path d="${pathD(ED.pts,ED.curve)}" fill="none" stroke="#1c7ed6" stroke-width="${3/s}" stroke-dasharray="${6/s} ${5/s}"/>`+ED.pts.map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${4.5/s}" fill="#fff" stroke="#1c7ed6" stroke-width="${2/s}"/>`).join('');
  if(pin)pv+=`<g transform="translate(${pin.x} ${pin.y}) scale(${1/s})"><path d="M0 0C-8-10-12-16-12-22a12 12 0 1 1 24 0c0 6-4 12-12 22z" fill="#1c7ed6" stroke="#fff" stroke-width="2"/><circle cy="-22" r="4.5" fill="#fff"/></g>`;
  if(roadEditing()&&FORM.p.pts&&FORM.p.pts.length>1){const P=FORM.p.pts,cl=FORM.p.kind==='nature'&&FORM.p.nt==='bay';P.forEach((a,i)=>{if(i<P.length-1||cl){const b=P[(i+1)%P.length];hs+=`<circle class="md" data-i="${i}" cx="${(a[0]+b[0])/2}" cy="${(a[1]+b[1])/2}" r="${5/s}" fill="#fff" stroke="#1c7ed6" stroke-width="${1.5/s}"/>`}});
   P.forEach((a,i)=>hs+=`<circle class="hd" data-i="${i}" cx="${a[0]}" cy="${a[1]}" r="${8/s}" fill="${i===0||i===P.length-1?'#1c7ed6':'#fff'}" stroke="#1c7ed6" stroke-width="${2.5/s}"/>`)}
- $('#pl').innerHTML=`<defs>${defs}</defs>`+(window.upHtml?upHtml(s):'')+bay+gr+WT.c.reverse().join('')+WT.f.reverse().join('')+hl+RD.c.reverse().join('')+RD.f.reverse().join('')+(window.upArrows?upArrows(s):'')+PQ.join('')+mk+names+(fataekHtml?`<g id="ftl" pointer-events="none">${fataekHtml}</g>`:'')+pv+hs}
+ $('#pl').innerHTML=`<defs>${defs}</defs>`+(window.upHtml?upHtml(s):'')+bay+gr+WT.c.reverse().join('')+WT.f.reverse().join('')+hl+RD.c.reverse().join('')+RD.f.reverse().join('')+(window.upArrows?upArrows(s):'')+PQ.join('')+mk+names+(fataekHtml?`<g id="ftl" pointer-events="none">${fataekHtml}</g>`:'')+top+topN+pv+hs}
 function showPc(){const c=$('#pc');if(!pin){c.hidden=true;return}const w=whereAt(pin.x,pin.y),t=!w?'นอกพื้นที่':w[1]==null?DATA[w[0]].provName:DATA[w[0]].entries[w[1]].name+' · '+DATA[w[0]].provName;
  c.hidden=false;c.innerHTML=`<span style="padding-left:10px;line-height:1.25"><b>${pin.x}, ${pin.y}</b><br><small style="color:var(--mut)">${esc(t)}</small></span><button data-a="cp" aria-label="คัดลอกพิกัด">${I.cp}</button><button data-a="sh" aria-label="แชร์พิกัด">${I.link}</button>${ED.on&&ED.auth?'<button data-a="add" aria-label="เพิ่มสถานที่"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>':''}<button data-a="rm" aria-label="เอาหมุดออก"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`}
 function addPin(w){pin={x:w[0],y:w[1]};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}drawPl();showPc()}
@@ -112,7 +133,7 @@ const opt=(a,v)=>a.map(x=>`<option value="${x[0]}"${x[0]===v?' selected':''}>${x
 function openForm(p){tab=1;FORM={p:{name:'',note:'',lvl:'local',cat:'food',sub:'restaurant',rt:'secondary',size:1,color:'',curve:false,...p},isNew:!p.id};ED.tool=null;ED.pts=[];syncEd();setSt(1);panel();$('#body').scrollTop=0}
 function showPlace(id){window.xClear&&xClear();const p=PL.find(a=>a.id===id);if(!p)return;FORM={p:{...p},isNew:false};addRc(id);tab=1;setSt(1);
  const b=hasPts(p)&&p.pts&&p.pts.length>1?bb([p.pts.map(a=>a.join(',')).join(' ')]):{x:p.x-30,y:p.y-30,w:60,h:60};fit(b,hasPts(p)?1.6:1);panel();$('#body').scrollTop=0}
-function syncForm(){const p=FORM.p,g=id=>{const e=$('#'+id);return e?e.value:undefined},v={name:g('fn'),note:g('fnote'),rt:g('frt'),lvl:g('flv'),cat:g('fcat'),sub:g('fsub')};
+function syncForm(){const p=FORM.p,g=id=>{const e=$('#'+id);return e?e.value:undefined},v={name:g('fn'),note:g('fnote'),rt:g('frt'),bike:g('fbike'),lvl:g('flv'),cat:g('fcat'),sub:g('fsub')};
  const oldIc=icOf(p);for(const k in v)if(v[k]!==undefined)p[k]=v[k];if(p.cat==='other'&&p.sub==='custom'){const fi=g('fic');p.sub='c:'+(icClip(fi!==undefined?fi:oldIc)||'📍')}const f=g('fk');if(f!==undefined){if(['river','canal','bay','mountain'].includes(f)){p.kind='nature';p.nt=f}else p.kind=f}const cv=g('fcurve');if(cv!==undefined){p.curve=cv==='1';ED.curve=p.curve}const z=g('fsz');if(z)p.size=z/100;const c=catOf(p.cat);if(!c[5].some(a=>a[0]===p.sub)&&!icOf(p))p.sub=c[5][0][0]}
 function tabUI(){const t=$('#tth');if(!t)return;t.style.transform=`translateX(${tab*100}%)`;$('#tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('a',+b.dataset.t===tab))}
 function setTab(n){if(tab===n&&!qi.value)return;tab=n;FORM=null;qi.value='';panel()}
@@ -131,12 +152,13 @@ $('#body').addEventListener('click',async e=>{const b=e.target.closest('[data-mg
   drawPl();panel();toast('รวมเป็นสายเดียวแล้ว');for(const p of all)await push('upsert',p)}
  else if(m==='split'){rs.forEach(p=>p.grp='');drawPl();panel();toast('แยกออกจากสายแล้ว');for(const p of rs)await push('upsert',p)}});
 const fkv=p=>p.kind==='nature'?p.nt:p.kind;
+const BIKE_N={'':'ไม่ได้กำหนดให้ขับ',lane:'ขับได้ เลนขวาปลอดภัย',all:'ขับได้ ปลอดภัยทั้งถนน'};
 function formHtml(){const p=FORM.p,ed=ED.on&&ED.auth,hp=hasPts(p),pl=p.kind==='place',mt=p.kind==='nature'&&p.nt==='mountain',c=catOf(p.cat),sb=(c[5].find(a=>a[0]===p.sub)||[])[1]||(icOf(p)?'กำหนดเอง':''),bk=`<div style="padding:0 4px"><span class="bk" data-fx="1">${I.back}กลับ</span></div>`;
- if(!ed)return bk+`<h2>${esc(p.name)}</h2><div class="chips">${pl?`<span>${esc(pinIc(p))} ${c[1]}</span><span>${sb}</span>`:`<span>${p.kind==='road'?(RT[p.rt]||RT.local).n:(NT[p.nt]||{n:''}).n}</span>`}${pl||mt?`<span>${(LV[p.lvl]||LV.local).n}</span>`:''}<span>${p.x}, ${p.y}</span></div>${p.note?`<p style="margin:0 6px 10px;color:var(--mut)">${esc(p.note)}</p>`:''}<div class="act"><button data-pcp="1">${I.cp}คัดลอกพิกัด</button><button data-psh="1">${I.link}แชร์</button></div>`;
+ if(!ed)return bk+`<h2>${esc(p.name)}</h2><div class="chips">${pl?`<span>${esc(pinIc(p))} ${c[1]}</span><span>${sb}</span>`:`<span>${p.kind==='road'?(RT[p.rt]||RT.local).n:(NT[p.nt]||{n:''}).n}</span>`}${pl||mt?`<span>${(LV[p.lvl]||LV.local).n}</span>`:''}<span>${p.x}, ${p.y}</span>${p.kind==='road'&&p.bike?`<span>🚲 ${BIKE_N[p.bike]}</span>`:''}</div>${p.note?`<p style="margin:0 6px 10px;color:var(--mut)">${esc(p.note)}</p>`:''}<div class="act"><button data-pcp="1">${I.cp}คัดลอกพิกัด</button><button data-psh="1">${I.link}แชร์</button></div>`;
  const dc=p.kind==='road'?(RT[p.rt]||RT.local).c:pl?c[3]:mt?'#8d6e63':'#8ec9ee',ab=k=>ED.ext===k?' style="background:var(--ac);color:#fff"':'';
  return bk+`<h2>${FORM.isNew?'เพิ่ม':'แก้ไข'}${pl?'สถานที่':'รายการ'}</h2><div class="fm"><label>ชื่อ<input id="fn" value="${esc(p.name||'')}" placeholder="เช่น ร้านก๋วยเตี๋ยว / ถนนประชาธิป / คลองเจ๋ง"></label>
 <label>ชนิด<select id="fk">${opt([['place','สถานที่ (หมุด)'],['road','ถนน (เส้น)'],['river','แม่น้ำ (เส้น)'],['canal','คลอง (เส้น)'],['bay','อ่าว/พื้นน้ำ (พื้นที่)'],['mountain','ภูเขา (หมุด)']],fkv(p))}</select></label>`+
- (p.kind==='road'&&p.grp?`<small style="color:var(--mut)">ถนนสายเดียวกับอีก ${PL.filter(a=>a.grp===p.grp&&a.id!==p.id).length} เส้น — แก้ชื่อจะเปลี่ยนทั้งสาย</small>`:'')+(p.kind==='road'?`<label>ประเภทถนน<select id="frt">${opt(Object.entries(RT).map(([k,v])=>[k,v.n]),p.rt)}</select></label>`:'')+
+ (p.kind==='road'&&p.grp?`<small style="color:var(--mut)">ถนนสายเดียวกับอีก ${PL.filter(a=>a.grp===p.grp&&a.id!==p.id).length} เส้น — แก้ชื่อจะเปลี่ยนทั้งสาย</small>`:'')+(p.kind==='road'?`<label>ประเภทถนน<select id="frt">${opt(Object.entries(RT).map(([k,v])=>[k,v.n]),p.rt)}</select></label><label>🚲 รถทีบ (จักรยาน)<select id="fbike">${opt(Object.entries(BIKE_N),p.bike||'')}</select></label>`:'')+
  (hp?`<label>รูปแบบเส้น<select id="fcurve">${opt([['0','เส้นตรง (ล็อกตามกริด)'],['1','เส้นโค้งผ่านจุดกริด']],p.curve?'1':'0')}</select></label><div class="act" style="margin:0 0 2px"><button data-ext="end"${ab('end')}>ต่อปลายท้าย</button><button data-ext="start"${ab('start')}>ต่อปลายต้น</button><button data-trim="end">ตัดจุดท้าย</button><button data-trim="start">ตัดจุดต้น</button></div>`:'')+
  (pl||mt?`<label>ระดับการแสดงผล / ขนาด<select id="flv">${opt(Object.entries(LV).map(([k,v])=>[k,v.n]),p.lvl)}</select></label>`:'')+
  (pl?`<label>หมวดหมู่หลัก<select id="fcat">${opt(CATS.map(a=>[a[0],a[4]+' '+a[1]+' · '+a[2]]),p.cat)}</select></label><label>ประเภทสถานที่ย่อย<select id="fsub">${opt(p.cat==='other'?c[5].concat([['custom','✏️ กำหนดเอง (อิโมจิ/อักษร 1–2 ตัว)']]):c[5],icOf(p)?'custom':p.sub)}</select></label>${icOf(p)?`<div class="icp"><div class="r"><span id="icpv">${esc(icOf(p))}</span><input id="fic" value="${esc(icOf(p))}" maxlength="12" placeholder="พิมพ์อิโมจิ หรืออักษร 1–2 ตัว" autocomplete="off"></div><div class="icg">${IC_PAL.map(e=>`<button type="button" data-ic="${e}">${e}</button>`).join('')}</div></div>`:''}`:'')+
@@ -144,8 +166,8 @@ function formHtml(){const p=FORM.p,ed=ED.on&&ED.auth,hp=hasPts(p),pl=p.kind==='p
 <label>สี<div class="row2"><input id="fc" type="color" value="${p.color||dc}"><div class="act" style="margin:0"><button data-fcr="1">ค่าเริ่มต้น</button></div></div></label>
 <label>หมายเหตุ<textarea id="fnote" rows="3">${esc(p.note||'')}</textarea></label><small id="fcnt" style="color:var(--mut)">${hp?(p.pts?p.pts.length:0)+' จุด':p.x+', '+p.y}</small></div><div class="act"><button data-fsave="1">บันทึก</button>${FORM.isNew?'':'<button data-fdel="1">ลบ</button>'}</div>`}
 function saveForm(){syncForm();const p=FORM.p,hp=hasPts(p);if(!p.name.trim())return toast('ใส่ชื่อก่อน');if(hp&&!(p.pts&&p.pts.length>=minPts(p)))return toast('ต้องวาดเส้น/รูปร่างก่อน (ใช้เครื่องมือบนแถบด้านบน)');
- const it={id:p.id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:p.kind,nt:p.nt||'',name:p.name.trim(),note:(p.note||'').trim(),x:hp?p.pts[0][0]:p.x,y:hp?p.pts[0][1]:p.y,pts:hp?p.pts:[],curve:!!p.curve,lvl:p.lvl,cat:p.cat,sub:p.sub,rt:p.rt,grp:p.grp||'',color:p.color||'',size:p.size||1},n=PL.findIndex(a=>a.id===it.id);
- n<0?PL.push(it):PL[n]=it;FORM=null;push('upsert',it);PL.filter(a=>it.grp&&a.grp===it.grp&&a.id!==it.id&&a.name!==it.name).forEach(a=>{a.name=it.name;push('upsert',a)});drawPl();panel()}
+ const it={id:p.id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:p.kind,nt:p.nt||'',name:p.name.trim(),note:(p.note||'').trim(),x:hp?p.pts[0][0]:p.x,y:hp?p.pts[0][1]:p.y,pts:hp?p.pts:[],curve:!!p.curve,lvl:p.lvl,cat:p.cat,sub:p.sub,rt:p.rt,bike:p.kind==='road'?p.bike||'':'',grp:p.grp||'',color:p.color||'',size:p.size||1},n=PL.findIndex(a=>a.id===it.id);
+ n<0?PL.push(it):PL[n]=it;FORM=null;lastChg=Date.now();push('upsert',it);PL.filter(a=>it.grp&&a.grp===it.grp&&a.id!==it.id&&a.name!==it.name).forEach(a=>{a.name=it.name;push('upsert',a)});drawPl();panel()}
 function delForm(b){if(!b.dataset.c){b.dataset.c=1;b.textContent='กดอีกครั้งเพื่อลบ';return}const p=FORM.p;PL=PL.filter(a=>a.id!==p.id);FORM=null;push('delete',p);drawPl();panel()}
 $('#body').addEventListener('change',e=>{if(FORM&&(e.target.id==='fk'||e.target.id==='fcat'||e.target.id==='fcurve'||(e.target.id==='fsub'&&(e.target.value==='custom'||icOf(FORM.p))))){syncForm();panel()}
  if(FORM&&e.target.id==='fic'){e.target.value=icClip(e.target.value)||e.target.value.slice(0,0)}});
@@ -158,11 +180,11 @@ $('#body').addEventListener('click',e=>{if(!FORM)return;const x=e.target.closest
  else if(t){const P=FORM.p.pts;if(P.length<=minPts(FORM.p))return toast('ต้องเหลืออย่างน้อย '+minPts(FORM.p)+' จุด');t.dataset.trim==='end'?P.pop():P.shift();syncForm();panel()}});
 // ซิงค์กับ Google Apps Script (โพลลิ่งต่อเนื่อง)
 const post=(b,pw=PW)=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...b,pw})}).then(r=>r.json());
-const wire=it=>({id:it.id,kind:it.kind,name:it.name,note:it.note||'',x:it.x,y:it.y,pts:it.pts||[],meta:{grp:it.grp||'',nt:it.nt||'',curve:!!it.curve,lvl:it.lvl,cat:it.cat,sub:it.sub,rt:it.rt,color:it.color||'',size:it.size||1,br:it.br||0,bz:it.bz||0,bk:it.bk||''}});
+const wire=it=>({id:it.id,kind:it.kind,name:it.name,note:it.note||'',x:it.x,y:it.y,pts:it.pts||[],meta:{grp:it.grp||'',nt:it.nt||'',curve:!!it.curve,lvl:it.lvl,cat:it.cat,sub:it.sub,rt:it.rt,bike:it.bike||'',color:it.color||'',size:it.size||1,br:it.br||0,bz:it.bz||0,bk:it.bk||''}});
 const OLDN=[['สมองแตก','ไม้ศาล'],['ไส้ติ่งแตก','สาครบุรี'],['ทะเลเปรี้ยว','คลองสากใต้'],['กล้วยแตก','คลองสากใต้'],['โยดก','สาทรบุรี']];
 function newName(s){return typeof s==='string'?OLDN.reduce((t,[a,b])=>t.split(a).join(b),s):s}
 const unwire=r=>{const o={...r,...(r.meta||{})};delete o.meta;if(o.kind==='shop'){o.kind='place';o.cat=o.cat||'shopping';o.sub=o.sub||'supermarket'}else if(o.kind==='other'){o.kind='place';o.cat='other';o.sub='general'}
- o.lvl=LV[o.lvl]?o.lvl:'local';o.rt=RT[o.rt]?o.rt:'local';o.cat=o.cat||'other';o.size=+o.size||1;o.curve=!!o.curve;o.nt=o.nt||'';o.grp=o.grp||'';o.name=newName(o.name);o.note=newName(o.note);o.pts=o.pts||[];o.br=+o.br||0;o.bz=+o.bz||0;o.bk=o.bk||'';return o};
+ o.lvl=LV[o.lvl]?o.lvl:'local';o.rt=RT[o.rt]?o.rt:'local';o.cat=o.cat||'other';o.size=+o.size||1;o.curve=!!o.curve;o.nt=o.nt||'';o.grp=o.grp||'';o.name=newName(o.name);o.note=newName(o.note);o.pts=o.pts||[];o.bike=o.bike==='lane'||o.bike==='all'?o.bike:'';o.br=+o.br||0;o.bz=+o.bz||0;o.bk=o.bk||'';return o};
 let BKON=0,BKWARN=0;
 // ===== BACKUP PLACES: ใช้ไฟล์ "Untitled spreadsheet - places.csv" เท่านั้น (วางโฟลเดอร์เดียวกับหน้านี้) =====
 // ไม่มีข้อมูลสำรองฝังในหน้า · ยังดึง API ตามปกติ — พอ API ตอบแล้วจะใช้ข้อมูลจาก API แทนเสมอ
@@ -177,7 +199,7 @@ function bkItems(t){let R=bkCsv(t);if(!R.length)return[];let H=R[0].map(h=>Strin
  R.slice(1).forEach((r,n)=>{const g=k=>{const i=H.indexOf(k);return i<0?'':String(r[i]==null?'':r[i]).trim()};
   if(/^(1|true|yes)$/i.test(g('deleted')))return;
   let meta={};const mj=(MI>=0&&r[MI]!=null?String(r[MI]).trim():'')||g('meta');if(mj){const o=J(mj);if(o&&typeof o==='object'&&!Array.isArray(o))meta=o}
-  ['grp','nt','lvl','cat','sub','rt','color','size'].forEach(k=>{const v=g(k);if(v!=='')meta[k]=k==='size'?(+v||1):v});
+  ['grp','nt','lvl','cat','sub','rt','bike','color','size'].forEach(k=>{const v=g(k);if(v!=='')meta[k]=k==='size'?(+v||1):v});
   const cv=g('curve');if(cv!=='')meta.curve=/^(1|true|yes)$/i.test(cv);
   let pts=[];const ps=g('pts')||g('points')||g('path');if(ps){const o=ps.charAt(0)==='['?J(ps):undefined;if(Array.isArray(o))pts=o;else{const m=ps.match(/-?\d+(?:\.\d+)?/g)||[];for(let i=0;i+1<m.length;i+=2)pts.push([+m[i],+m[i+1]])}}
   let x=parseFloat(g('x')),y=parseFloat(g('y'));if(isNaN(x)&&pts.length)x=pts[0][0];if(isNaN(y)&&pts.length)y=pts[0][1];

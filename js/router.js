@@ -68,14 +68,14 @@ function buildGraph(){
  const nid=(x,y)=>{const ci=Math.floor(x/CS),cj=Math.floor(y/CS);for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++){const a=grid.get(key(i,j));if(a)for(const n of a)if(Math.abs(nodes[n].x-x)<=MT&&Math.abs(nodes[n].y-y)<=MT)return n}
   nodes.push({x,y});adj.push([]);const n=nodes.length-1,k=key(ci,cj);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(n);return n};
  const roads=items.filter(isRoad);let segs=[];
- roads.forEach(r=>{const rt=M(r).rt||'local';let prev=null;r.pts.forEach(p=>{const n=nid(+p[0],+p[1]);if(prev!==null&&prev!==n)segs.push({a:prev,b:n,rt,name:r.name||'',rid:r.id});prev=n})});
+ roads.forEach(r=>{const rt=M(r).rt||'local';let prev=null;r.pts.forEach(p=>{const n=nid(+p[0],+p[1]);if(prev!==null&&prev!==n)segs.push({a:prev,b:n,rt,name:r.name||'',rid:r.id,bike:r.bike||''});prev=n})});
  /* T-junction: ปลายถนนที่แตะกลางเส้นอื่น → ตัดเส้นนั้นแล้วต่อ */
  const splits=new Map();
  nodes.forEach((n,ni)=>{segs.forEach((s,si)=>{if(s.a===ni||s.b===ni)return;const A=nodes[s.a],B=nodes[s.b],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;if(!L2)return;const t=((n.x-A.x)*dx+(n.y-A.y)*dy)/L2;if(t<=.02||t>=.98)return;if(Math.hypot(n.x-A.x-t*dx,n.y-A.y-t*dy)<=TJ){if(!splits.has(si))splits.set(si,[]);splits.get(si).push({t,n:ni})}})});
  const out=[];segs.forEach((s,si)=>{const sp=splits.get(si);if(!sp){out.push(s);return}sp.sort((p,q)=>p.t-q.t);let cur=s.a;sp.forEach(q=>{if(q.n!==cur)out.push({...s,a:cur,b:q.n});cur=q.n});if(cur!==s.b)out.push({...s,a:cur,b:s.b})});
  const seen=new Set();
  out.forEach(s=>{const k=s.a<s.b?s.a+'-'+s.b+s.rid:s.b+'-'+s.a+s.rid;if(seen.has(k))return;seen.add(k);const A=nodes[s.a],B=nodes[s.b],km=Math.hypot(A.x-B.x,A.y-B.y)*KM;
-  const e={id:E.length,a:s.a,b:s.b,km,type:'road',rt:s.rt,name:s.name,rid:s.rid,orig:E.length};E.push(e);adj[s.a].push({e:e.id,to:s.b});adj[s.b].push({e:e.id,to:s.a})});
+  const e={id:E.length,a:s.a,b:s.b,km,type:'road',rt:s.rt,name:s.name,rid:s.rid,bike:s.bike,orig:E.length};E.push(e);adj[s.a].push({e:e.id,to:s.b});adj[s.b].push({e:e.id,to:s.a})});
  G.nodes=nodes;G.adj=adj;G.E=E;G.base=nodes.length;G.baseE=E.length;G.roadE=E.length;G.roadN=nodes.length;
  G.places=items.filter(isPlace).filter(p=>p.name);
  const rn=new Map();roads.forEach(r=>{if(!r.name)return;const o=rn.get(r.name)||{name:r.name,pts:[]};o.pts.push(...r.pts);rn.set(r.name,o)});
@@ -139,9 +139,9 @@ function buildServices(){
 
 /* ---------- จุดบนแผนที่ → โหนดเสมือนบนถนน ---------- */
 let VIRT=[];
-function snapTo(x,y){let best=null;for(let i=0;i<G.baseE;i++){const e=G.E[i];if(e.type!=='road')continue;const A=G.nodes[e.a],B=G.nodes[e.b],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;let t=L2?((x-A.x)*dx+(y-A.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const px=A.x+t*dx,py=A.y+t*dy,d=Math.hypot(x-px,y-py);if(!best||d<best.d)best={e:i,t,px,py,d}}return best}
-function addVirtual(pt){const s=snapTo(pt.x,pt.y);if(!s)return null;const e=G.E[s.e];G.nodes.push({x:s.px,y:s.py,virt:1});G.adj.push([]);const v=G.nodes.length-1;
- [[e.a,s.t],[e.b,1-s.t]].forEach(([u,f])=>{const ne=addEdge(v,u,e.km*f,'road',{rt:e.rt,name:e.name,rid:e.rid,orig:e.orig});ne.virt=1;ne.gates=e.gates;ne.toll=e.toll;VIRT.push({u,eid:ne.id})});
+function snapTo(x,y,bike){let best=null;for(let i=0;i<G.baseE;i++){const e=G.E[i];if(e.type!=='road'||(bike&&!e.bike))continue;const A=G.nodes[e.a],B=G.nodes[e.b],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;let t=L2?((x-A.x)*dx+(y-A.y)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const px=A.x+t*dx,py=A.y+t*dy,d=Math.hypot(x-px,y-py);if(!best||d<best.d)best={e:i,t,px,py,d}}return best}
+function addVirtual(pt,bike){const s=snapTo(pt.x,pt.y,bike);if(!s)return null;const e=G.E[s.e];G.nodes.push({x:s.px,y:s.py,virt:1});G.adj.push([]);const v=G.nodes.length-1;
+ [[e.a,s.t],[e.b,1-s.t]].forEach(([u,f])=>{const ne=addEdge(v,u,e.km*f,'road',{rt:e.rt,name:e.name,rid:e.rid,bike:e.bike,orig:e.orig});ne.virt=1;ne.gates=e.gates;ne.toll=e.toll;VIRT.push({u,eid:ne.id})});
  return{node:v,conn:{km:s.d*KM,from:[pt.x,pt.y],to:[s.px,s.py]}}}
 function clearVirtual(){VIRT.forEach(q=>{G.adj[q.u]=G.adj[q.u].filter(a=>a.e<G.baseE)});VIRT=[];G.nodes.length=G.base;G.adj.length=G.base;G.E.length=G.baseE}
 
@@ -150,6 +150,7 @@ class Heap{constructor(){this.k=[];this.v=[]}push(key,val){const k=this.k,v=this
  pop(){const k=this.k,v=this.v,rv=v[0],lk=k.pop(),lv=v.pop(),n=k.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&k[c+1]<k[c])c++;if(k[c]>=lk)break;k[i]=k[c];v[i]=v[c];i=c}k[i]=lk;v[i]=lv}return rv}get size(){return this.k.length}}
 function stepMetrics(ed,layer,P){
  if(layer===0){
+  if(P.mode==='bike'){if(ed.type!=='road'||!ed.bike)return null;return{t:ed.km/15*60,f:0}}
   if(P.mode==='car'){if(ed.type!=='road')return null;if(ed.toll>0&&P.noToll)return null;const sp=CF.speed.car[ed.rt]||CF.speed.car.local;return{t:ed.km/sp*60,f:ed.toll||0}}
   if(ed.type==='road'){if(ed.rt==='highway')return null;return{t:ed.km/CF.speed.walk*60,f:0}}
   if(ed.type==='link')return{t:ed.km/CF.speed.walk*60,f:0};
@@ -187,11 +188,11 @@ function evalLeg(res,P,conn0,conn1){
   if(st.k==='alight'){if(cur){cur.to=st.from;flush()}return}
   const ed=G.E[st.e],m=stepMetrics(ed,st.layer,P),g=geomOf(ed,st.from);
   t+=m.t;km+=ed.km;
-  let key=st.layer===0?(P.mode==='car'?'car':'walk')+'|'+(ed.name||ed.type):'ride';
+  let key=st.layer===0?(P.mode==='car'||P.mode==='bike'?P.mode:'walk')+'|'+(ed.name||ed.type):'ride';
   if(st.layer>0){fareSvc[G.svcs[st.layer-1].id]=fareSvc[G.svcs[st.layer-1].id]||0;if(!cur||cur.layer!==st.layer){flush();cur={layer:st.layer,type:'ride',svc:G.svcs[st.layer-1],name:G.svcs[st.layer-1].name,km:0,t:0,geom:[],edges:[],from:st.from,to:st.to}}cur.hops=(cur.hops||0)+1}
-  else{if(!cur||cur.key!==key){flush();cur={layer:0,type:P.mode==='car'?'car':'walk',key,name:ed.name||(ed.type==='link'?'ทางเดินไปจุดขึ้นรถ/สถานี':'ถนนไม่มีชื่อ'),km:0,t:0,geom:[],edges:[],rt:ed.rt}}
+  else{if(!cur||cur.key!==key){flush();cur={layer:0,type:P.mode==='car'||P.mode==='bike'?P.mode:'walk',key,name:ed.name||(ed.type==='link'?'ทางเดินไปจุดขึ้นรถ/สถานี':'ถนนไม่มีชื่อ'),km:0,t:0,geom:[],edges:[],rt:ed.rt}}
    if(P.mode==='car'&&ed.gates)ed.gates.forEach(gt=>gateSet.set(gt.id,gt))}
-  cur.km+=ed.km;cur.t+=m.t;cur.geom.push(...(cur.geom.length?g.slice(1):g));cur.edges.push(ed.orig);cur.to=st.to;cur.hw=cur.hw||ed.rt==='highway';
+  cur.km+=ed.km;cur.t+=m.t;cur.geom.push(...(cur.geom.length?g.slice(1):g));cur.edges.push(ed.orig);cur.lane=cur.lane||ed.bike==='lane';cur.to=st.to;cur.hw=cur.hw||ed.rt==='highway';
   if(ed.rt==='highway')cur.hw=1;cur.roads=cur.roads||new Set();if(ed.name)cur.roads.add(ed.name)});
  flush();addConn(conn1,false);
  /* ค่าโดยสาร = ราคาสาย(API) ÷ จำนวนสถานีที่เดินทาง · เศษปัดเป็น .0 หรือ .5 เท่านั้น (เช่น 5 ÷ 2 = 2.5) */
@@ -202,7 +203,7 @@ function evalLeg(res,P,conn0,conn1){
 
 /* ---------- คำนวณเส้นทางหลายจุด ---------- */
 function planRoute(points,P){
- VIRT=[];const vs=points.map(addVirtual);let out=null;
+ VIRT=[];const vs=points.map(p=>addVirtual(p,P.mode==='bike'));let out=null;
  try{if(vs.some(v=>!v))return null;const legs=[];
   for(let i=0;i<points.length-1;i++){const r=dijkstra(vs[i].node,vs[i+1].node,P);if(!r)return null;legs.push(evalLeg(r,P,i===0?vs[0].conn:vs[i].conn,vs[i+1].conn))}
   const fare={toll:0,gates:[],svc:{}};let t=0,km=0;const edges=new Set();
@@ -243,14 +244,16 @@ function stepsOf(r){
    if(sg.type==='conn'){steps.push({i:'🚶',t:'เดินเข้า/ออกจากถนน',s:fmtD(sg.km)+' · '+fmtT(sg.t),box});return}
    if(sg.layer>0){const sv=sg.svc;const a=stopName(sg.from),b=stopName(sg.to);const roads=sg.roads&&sg.roads.size?[...sg.roads].slice(0,3).join(' › '):'';const fare=sg.fare!=null?sg.fare:sv.base;
     steps.push({i:sv.emoji,t:`ขึ้น${sv.name}ที่ ${a} → ลงที่ ${b}`,s:`${fmtD(sg.km)} · ${fmtT(sg.t)} (รวมรอ ${sv.wait} นาที)${roads?' · ผ่าน '+roads:''} · เดินทาง ${sg.stn||1} สถานี · ค่าโดยสาร ${fmtF(fare)}${(+sv.base>0&&(sg.stn||1)>0)?` (${sv.base} ÷ ${sg.stn||1})`:''}`,box});prevDir=null;return}
-   const tw=prevDir&&dv?turnWord(prevDir,dv):'';const verb=sg.type==='car'?'ขับ':'เดิน';const hw=sg.hw?` · 🛣️ ทางด่วน/ทางหลวง`:'';
-   steps.push({i:sg.type==='car'?(tw&&tw!=='ตรงไป'?(tw.indexOf('ซ้าย')>=0?'↰':tw.indexOf('ขวา')>=0?'↱':'↩'):'⬆️'):'🚶',t:`${tw&&tw!=='ตรงไป'?tw+' แล้ว':''}${verb}ตาม ${sg.name}`,s:`${fmtD(sg.km)} · ${fmtT(sg.t)}${hw}`,box});
+   const tw=prevDir&&dv?turnWord(prevDir,dv):'';const verb=sg.type==='car'?'ขับ':sg.type==='bike'?'ปั่น':'เดิน';const hw=sg.hw?` · 🛣️ ทางด่วน/ทางหลวง`:'';
+   steps.push({i:sg.type==='car'||sg.type==='bike'?(tw&&tw!=='ตรงไป'?(tw.indexOf('ซ้าย')>=0?'↰':tw.indexOf('ขวา')>=0?'↱':'↩'):'⬆️'):'🚶',t:`${tw&&tw!=='ตรงไป'?tw+' แล้ว':''}${verb}ตาม ${sg.name}`,s:`${fmtD(sg.km)} · ${fmtT(sg.t)}${hw}${sg.type==='bike'&&sg.lane?' · ชิดเลนขวา':''}`,box});
    if(dv){const e=sg.geom.length;prevDir=dirv(sg.geom[Math.max(0,e-2)],sg.geom[e-1])}});
   const q=P[li+1];steps.push({i:li===r.legs.length-1?'🏁':'📌',t:(li===r.legs.length-1?'ถึง ':'แวะที่ ')+(q.name||'จุดหมาย'),s:'',box:[q.x,q.y,q.x,q.y]})});
  return steps}
 /* ---------- สถานะ UI ของหน้า /go ---------- */
 const S={pts:[{},{}],mode:'rec',obj:'t',use:{road:true,train:true,bus:true,boat:true,other:true},noToll:false,routes:[],sel:0,focus:-1,cfg:0,__r:0,panel:'',_steps:[]};
-const COL={car:'#1a73e8',walk:'#5f6368'};
+/* รถชิดขวา: เลื่อนเส้นไปด้านขวาของทิศเดินทาง */
+const keepRight=(g,d)=>g.map((p,i)=>{const a=g[i-1]||p,b=g[i+1]||p,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*d,p[1]+dx/l*d]});
+const COL={bike:'#7c3aed',car:'#1a73e8',walk:'#5f6368'};
 let built=0,gsig='',calcT=0,entered=0,rq=0,sgList=[],sgFor=-1,ftSig='',ftT=0;
 let FTAPI2=0;
 async function ftBackup2(){if(FTAPI2||FT.length)return;try{const r=await fetch(encodeURI(FT_CSV),{cache:'no-store'});if(!r.ok)return;const it=ftCsvItems(await r.text());if(!it.length||FTAPI2||FT.length)return;FT=it;gsig='';if(curPage==='go'){ensureGraph();if(built)renderModes();if(S.cfg)renderChips();if(S.pts.every(p=>p.x!=null))recalc()}}catch(_){}}
@@ -281,7 +284,7 @@ function goDraw(fitIt){
  S.routes.forEach((r,i)=>{if(i===S.sel)return;r.legs.forEach(l=>l.segs.forEach(s=>{if(s.geom.length>1)h+=line(s.geom,'#7b8ea6',5,null,.7)}))});
  const r=S.routes[S.sel];
  if(r){const segs=r.legs.flatMap(l=>l.segs);segs.forEach(s=>{if(s.geom.length>1)h+=line(s.geom,'#fff',9)});
-  segs.forEach(s=>{if(s.geom.length<2)return;const w=s.type==='walk'||s.type==='conn';h+=line(s.geom,s.layer>0?s.svc.color:s.type==='car'?COL.car:COL.walk,w?4.5:6.5,w?[7,7]:null)})}
+  segs.forEach(s=>{if(s.geom.length<2)return;const w=s.type==='walk'||s.type==='conn';h+=line(s.type==='car'||s.type==='bike'?keepRight(s.geom,3.5*k):s.geom,s.layer>0?s.svc.color:COL[s.type]||COL.walk,w?4.5:6.5,w?[7,7]:null)})}
  const n=S.pts.length;S.pts.forEach((p,i)=>{if(p.x==null)return;const col=i===0?'#2f9e44':i===n-1?'#e03131':'#1c7ed6';h+=`<circle cx="${p.x}" cy="${p.y}" r="${11*k}" fill="${col}" stroke="#fff" stroke-width="${2.5*k}"/><text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="central" font-size="${12*k}" font-weight="800" fill="#fff">${i===0?'A':i===n-1?'B':i}</text>`});
  g.innerHTML=h;
  if(fitIt){const xs=[],ys=[];if(r)r.legs.forEach(l=>l.segs.forEach(s=>s.geom.forEach(p=>{xs.push(p[0]);ys.push(p[1])})));S.pts.forEach(p=>{if(p.x!=null){xs.push(p.x);ys.push(p.y)}});
@@ -317,7 +320,7 @@ function showSg(i,input){const old=document.getElementById('go-sg');if(old)old.r
 function setPoint(i,p){S.pts[i]=p;renderPts();recalc()}
 
 /* ---------- โหมด / ตัวเลือก ---------- */
-const MODES=[['rec','🧭','แนะนำ'],['car','🚗','รถยนต์'],['walk','🚶','เดิน'],['transit','🚌','ขนส่งสาธารณะ']];
+const MODES=[['rec','🧭','แนะนำ'],['car','🚗','รถยนต์'],['bike','🚲','รถทีบ'],['walk','🚶','เดิน'],['transit','🚌','ขนส่งสาธารณะ']];
 function renderModes(){
  if(window.gbR)gbR();const a=document.getElementById('go-modes');if(!a)return;
  a.innerHTML=MODES.map(m=>`<button data-go="mode" data-v="${m[0]}" class="${S.mode===m[0]?'on':''}"><b>${m[1]}</b>${m[2]}</button>`).join('')}
@@ -335,22 +338,22 @@ function doCalc(){
  const use={bus:!!S.use.bus,train:!!S.use.train,boat:!!S.use.boat,other:!!S.use.other};
  const U=new Proxy({},{get:(_,k)=>String(k).indexOf('other')===0?use.other:use[k]});
  let cands=[];const score=r=>S.obj==='d'?r.km:S.obj==='f'?r.t+2*r.total:r.t+CF.mu*r.total;
- (S.mode==='rec'?['car','transit','walk']:[S.mode]).forEach(m=>{if(m!=='transit'&&!S.use.road)return;if(m==='transit'&&!G.svcs.some(s=>S.use[s.key]&&s.ok))return;
+ (S.mode==='rec'?['car','transit','bike','walk']:[S.mode]).forEach(m=>{if(m!=='transit'&&!S.use.road)return;if(m==='transit'&&!G.svcs.some(s=>S.use[s.key]&&s.ok))return;
   let cs=variants(S.pts,m,U,S.obj,m==='car'&&S.noToll);if(m==='transit')cs=cs.filter(r=>usesSvc(r)||S.mode==='transit');cands.push(...cs)});
  const alts=S.mode==='rec'?pickRec(cands,4,score):pickAlts(cands,3,score);
  if(S.mode==='rec'&&alts.length)alts[0].label='แนะนำ · '+alts[0].label;
  S.routes=alts;S.sel=S.__r&&alts[S.__r]?S.__r:0;S.__r=0;renderRes();goDraw(true);saveUrl()}
 function pickRec(cands,max,score){
  cands.forEach(c=>c.score=score(c));const sorted=cands.slice().sort((a,b)=>a.score-b.score);if(!sorted.length)return[];const out=[sorted[0]];
- ['car','transit','walk'].forEach(m=>{if(out.length>=max||out.some(o=>o.mode===m))return;const c=sorted.find(x=>x.mode===m);if(c&&c.score<=sorted[0].score*4+30)out.push(c)});
+ ['car','transit','bike','walk'].forEach(m=>{if(out.length>=max||out.some(o=>o.mode===m))return;const c=sorted.find(x=>x.mode===m);if(c&&c.score<=sorted[0].score*4+30)out.push(c)});
  for(const c of sorted){if(out.length>=max)break;if(out.includes(c))continue;if(out.some(o=>o.mode===c.mode&&overlap(o,c)>0.82))continue;out.push(c)}
  return out}
-function altCards(){return S.routes.map((x,i)=>{const mi=x.mode==='car'?'🚗':x.mode==='walk'?'🚶':'🚌',tags=[];if(x.fare.toll>0)tags.push('<span class="go-tag">🛣️ ผ่านด่านทางด่วน</span>');Object.keys(x.fare.svc).forEach(k=>{const s=G.svcs.find(q=>q.id===k);if(s)tags.push(`<span class="go-tag">${s.emoji} ${esc(s.name)}</span>`)});
+function altCards(){return S.routes.map((x,i)=>{const mi=({car:'🚗',bike:'🚲',walk:'🚶'}[x.mode]||'🚌'),tags=[];if(x.fare.toll>0)tags.push('<span class="go-tag">🛣️ ผ่านด่านทางด่วน</span>');Object.keys(x.fare.svc).forEach(k=>{const s=G.svcs.find(q=>q.id===k);if(s)tags.push(`<span class="go-tag">${s.emoji} ${esc(s.name)}</span>`)});
   return `<button class="go-alt ${i===S.sel?'on':''}" data-go="alt" data-v="${i}"><div class="go-t"><b>${fmtT(x.t)}</b><span>${fmtD(x.km)}</span><em>${x.total>0?fmtF(x.total):'ฟรี'}</em></div><div class="go-s">${mi} ${esc(x.label)}</div><div>${tags.join('')}</div></button>`}).join('')}
 function renderRes(){
  const box=document.getElementById('go-res');if(box){
   if(!S.routes.length){const ready=S.pts.every(p=>p.x!=null);
-   box.innerHTML=ready?`<div class="go-msg">ไม่พบเส้นทางด้วยตัวเลือกนี้ — ลองเปลี่ยนรูปแบบการเดินทาง หรือกด ⚙️ เปิดตัวเลือก 🛣️ ถนน / ปิด “เลี่ยงทางด่วน”</div>`:`<div class="go-note">ใส่ต้นทางและปลายทาง (เพิ่มจุดแวะได้) แล้วระบบจะแสดงเส้นทาง เวลา ระยะทาง และค่าเดินทางเป็น “${esc(CF.unit)}”</div>`}
+   box.innerHTML=ready?S.mode==='bike'?`<div class="go-msg">ไม่พบเส้นทางรถทีบ — ถนนที่กำหนดให้ขับได้ยังเชื่อมจุดเหล่านี้ไม่ถึง (กำหนดได้ในโหมดแก้ไข)</div>`:`<div class="go-msg">ไม่พบเส้นทางด้วยตัวเลือกนี้ — ลองเปลี่ยนรูปแบบการเดินทาง หรือกด ⚙️ เปิดตัวเลือก 🛣️ ถนน / ปิด “เลี่ยงทางด่วน”</div>`:`<div class="go-note">ใส่ต้นทางและปลายทาง (เพิ่มจุดแวะได้) แล้วระบบจะแสดงเส้นทาง เวลา ระยะทาง และค่าเดินทางเป็น “${esc(CF.unit)}”</div>`}
   else box.innerHTML=`<div class="go-alts">${altCards()}</div>`}
  S._steps=S.routes.length?stepsOf(S.routes[S.sel]):[];dockUpdate()}
 /* ---------- แถบไอคอนติดล่างจอ + แผงเต็ม ---------- */
@@ -365,7 +368,7 @@ function renderPanel(){
  if(S.panel==='fare'){
   const rows=[];r.fare.gates.forEach(gt=>rows.push(`<div><span>🛣️ ${esc(/^ด่าน/.test(gt.name)?gt.name:'ด่าน'+gt.name)}</span><b>${fmtF(gt.price)}</b></div>`));
   Object.keys(r.fare.svc).forEach(k=>{const s=G.svcs.find(q=>q.id===k);if(s){const dt=r.legs.flatMap(l=>l.segs).filter(sg=>sg.svc&&sg.svc.id===k).map(sg=>(sg.stn||1)+' สถานี').join(' + ');rows.push(`<div><span>${s.emoji} ${esc(s.name)}${dt?` <small style="color:var(--mut)">(${dt})</small>`:''}</span><b>${fmtF(r.fare.svc[k])}</b></div>`)}});
-  const cmp=S.routes.map((x,i)=>`<button class="go-cmp ${i===S.sel?'on':''}" data-go="palt" data-v="${i}"><span>${x.mode==='car'?'🚗':x.mode==='walk'?'🚶':'🚌'} ${esc(x.label)}</span><small>${fmtT(x.t)} · ${fmtD(x.km)}</small><b>${x.total>0?fmtF(x.total):'ฟรี'}</b></button>`).join('');
+  const cmp=S.routes.map((x,i)=>`<button class="go-cmp ${i===S.sel?'on':''}" data-go="palt" data-v="${i}"><span>${({car:'🚗',bike:'🚲',walk:'🚶'}[x.mode]||'🚌')} ${esc(x.label)}</span><small>${fmtT(x.t)} · ${fmtD(x.km)}</small><b>${x.total>0?fmtF(x.total):'ฟรี'}</b></button>`).join('');
   p.innerHTML=head('💰 ค่าเดินทาง')+`<div class="go-pb"><div class="go-big"><small>${esc(r.label)}</small><b>${r.total>0?fmtF(r.total):'ฟรี'}</b></div><div class="go-fare"><h3>รายละเอียด</h3>${rows.length?rows.join('')+`<div class="go-tot"><span>รวม</span><span>${fmtF(r.total)}</span></div>`:`<div><span>ไม่ผ่านด่านเก็บเงิน และไม่ต้องจ่ายค่าโดยสาร</span><b>0 ${esc(CF.unit)}</b></div>`}</div><div class="go-note">ค่าทางด่วนเก็บเฉพาะด่านที่เส้นทางผ่าน · ค่าโดยสารรถไฟ/รถประจำทาง/เรือ = ราคาของสายใน fataekts ÷ จำนวนสถานีที่เดินทาง (เศษปัดเป็น .0 หรือ .5)</div><div class="go-l">เปรียบเทียบทุกเส้นทาง</div>${cmp}</div>`}
  else{
   p.innerHTML=head('🧭 วิธีเดินทาง')+`<div class="go-pb">${summaryHtml(r)}<div class="go-s" style="margin:4px 2px">${esc(r.label)}</div><ol class="go-steps">${S._steps.map((s,i)=>`<li data-go="step" data-v="${i}"><i>${s.i}</i><div>${esc(s.t)}<small>${esc(s.s)}</small></div></li>`).join('')}</ol></div>`}}
@@ -382,7 +385,7 @@ function loadFromUrl(){
  const q=new URLSearchParams(qs);if(!q.get('p'))return false;
  ensureGraph();
  const pts=q.get('p').split('~').map(s=>{if(s.indexOf(',')>=0){const[x,y]=s.split(',').map(Number);return isFinite(x)&&isFinite(y)?{x,y,name:'จุดบนแผนที่'}:{}}const p=PL.find(i=>i.id===s);return p?{x:+p.x,y:+p.y,id:p.id,name:p.name}:{}});
- if(pts.length<2)return false;S.pts=pts;if(['rec','car','walk','transit'].includes(q.get('m')))S.mode=q.get('m');if(['t','d','f'].includes(q.get('o')))S.obj=q.get('o');
+ if(pts.length<2)return false;S.pts=pts;if(['rec','car','bike','walk','transit'].includes(q.get('m')))S.mode=q.get('m');if(['t','d','f'].includes(q.get('o')))S.obj=q.get('o');
  if(q.get('u')!=null){const u=q.get('u').split(',');['road','train','bus','boat','other'].forEach(k=>S.use[k]=u.includes(k))}S.noToll=q.get('nt')==='1';S.__r=+q.get('r')||0;S.routes=[];return true}
 async function doShare(){const r=S.routes[S.sel];if(!r)return;const url=shareUrl();
  const txt=`เส้นทาง ${S.pts.map(p=>p.name||'จุดบนแผนที่').join(' → ')}\n${fmtT(r.t)} · ${fmtD(r.km)} · ${r.total>0?fmtF(r.total):'ฟรี'}`;
@@ -422,7 +425,7 @@ bodyEl.addEventListener('keydown',e=>{if(curPage==='go'&&e.key==='Enter'&&e.targ
 /* ---------- Mobile navigation bar: A → B on top, icon-only modes ---------- */
 (function(){
 const SV=(p,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${p}</svg>`;
-const P={back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',swap:'<path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/>',
+const P={bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-7h6l2 7M10 9l3 7H6M14 6h3"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',swap:'<path d="M8 4v15M4 8l4-4 4 4M16 20V5M12 16l4 4 4-4"/>',
  car:'<path d="M4 15v-3l2-5h12l2 5v3M4 15h16M4 15v3h3v-3M17 15v3h3v-3M7.5 12h.01M16.5 12h.01"/>',
  rec:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
  transit:'<path d="M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M8 21l2-3M16 21l-2-3M9 14.5h.01M15 14.5h.01"/>',
@@ -437,7 +440,7 @@ bar.innerHTML='<div class="gb-top"><button class="gb-ic" data-gb="back" aria-lab
 document.body.appendChild(bar);
 const rows=bar.querySelector('.gb-rows'),modes=bar.querySelector('.gb-modes'),sg=bar.querySelector('#gb-sg'),hint=bar.querySelector('#gb-hint');
 let gbFocus=-1,gl=[];
-const MODEB=[['car','car','รถยนต์'],['rec','rec','แนะนำ'],['transit','transit','ขนส่งสาธารณะ'],['walk','walk','เดิน']];
+const MODEB=[['car','car','รถยนต์'],['bike','bike','รถทีบ'],['rec','rec','แนะนำ'],['transit','transit','ขนส่งสาธารณะ'],['walk','walk','เดิน']];
 const role=i=>i===0?'จุดเริ่มต้น':i===S.pts.length-1?'destination':'stop '+i;
 window.gbR=function(){
  const n=S.pts.length,act=document.activeElement,typing=act&&act.classList&&act.classList.contains('gb-in')&&bar.querySelectorAll('.gb-in').length===n;

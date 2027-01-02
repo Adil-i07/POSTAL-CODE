@@ -2,7 +2,7 @@
 <html lang="th"><head><link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>รหัสไปรษณีย์ฝาแตก โดยพันรัฐ</title>    <link rel="icon" type="image/png" href="./sFT.png">
-        <link rel="stylesheet" href="css/style.css?v=5"><link rel="stylesheet" href="css/ft-theme.css?v=3"></head><body>
+        <link rel="stylesheet" href="css/style.css?v=6"><link rel="stylesheet" href="css/ft-theme.css?v=3"></head><body>
 <svg id="m"></svg><div id="pg"><div class="zh"><div class="zw"><div class="zt"><h1>รหัสไปรษณีย์</h1><button id="zmap" class="zbtn"><svg class="i" viewBox="0 0 24 24"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>แผนที่</button></div><label id="zsb"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="zq" placeholder="ค้นหาจังหวัด เขต หรือรหัสไปรษณีย์" autocomplete="off"></label></div></div><div class="zw" id="zl"></div></div><div id="sm" hidden><div class="fl"><div class="smh"><h2>แชร์แผนที่นี้</h2><button id="smx" aria-label="ปิด"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><small id="sml" class="hint"></small>
 <div class="shr"><span><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><div class="t"><b>ลิงก์</b><small>พื้นที่ หมุด และระดับซูมปัจจุบัน</small></div><button class="sb2" data-sa="link">คัดลอก</button><button class="sb2 o" id="shnat" data-sa="native">แชร์</button></div>
 <div class="shr"><span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg></span><div class="t"><b>รูปภาพ PNG</b><small>มุมมองแผนที่ปัจจุบัน</small></div><button class="sb2" data-sa="png">บันทึก</button><button class="sb2 o" id="shpc" data-sa="pngc">คัดลอก</button></div>
@@ -19,17 +19,17 @@
 <div class="srow" id="srow-main"><label id="sb"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" placeholder="ค้นหาชื่อพื้นที่ หรือรหัสไปรษณีย์" autocomplete="off" enterkeyhint="search"><button id="cl" hidden aria-label="ล้าง"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label><div id="pcp" class="c"><button id="av" aria-label="รหัสไปรษณีย์" title="รหัสไปรษณีย์"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span>รหัสไปรษณีย์</span></button><a class="lgb" id="lgcar" href="#" title="รถของมูลนิธิ" aria-label="รถของมูลนิธิ"><img alt="" src="assets/img-756387cd.png"></a><a class="lgb" id="lghome" href="#" title="บ้านทั้งหมด" aria-label="บ้านทั้งหมด"><img alt="" src="assets/img-09e774d7.png"></a><a class="lgb" id="lggo" href="#/go" title="นำทาง" aria-label="นำทาง">🧭</a></div></div>
 <div class="srow" id="srow-addons" style="display:none;"><span class="bk" id="ao-back"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>&lt; ย้อนกลับ</span><h2 style="margin:0 0 0 8px;font-size:18px;flex:1">ส่วนเสริม</h2></div><div class="srow" id="srow-go" style="display:none;"><span class="bk" id="go-back"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>ย้อนกลับ</span><h2 style="margin:0 0 0 8px;font-size:18px;flex:1">Navigate</h2><button class="gcfg" id="go-cfg" title="ตัวเลือกเส้นทาง"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button></div><div class="srow" id="srow-layers" style="display:none;"><span class="bk" id="ly-back"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>ย้อนกลับ</span><h2 style="margin:0 0 0 8px;font-size:18px;flex:1">Layers</h2></div><div class="srow" id="srow-bridge" style="display:none;"><span class="bk" id="br-back"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m15 6-6 6 6 6"/></svg>ย้อนกลับ</span><h2 style="margin:0 0 0 8px;font-size:18px;flex:1">Bridges</h2></div>
 </div><div id="tabs"><i id="tth"></i><button data-t="0" class="a">รหัสไปรษณีย์</button><button data-t="1">แผนที่</button></div><div id="body"></div></div>
-<script src="js/core.js?v=5"></script>
+<script src="js/core.js?v=6"></script>
 <script src="js/area-updates.js"></script>
-<script src="js/places.js?v=5"></script>
-<script src="js/router.js?v=5"></script>
-<script src="js/addons.js?v=5"></script>
-<script src="js/layers.js?v=5"></script>
-<script src="js/bridges.js?v=5"></script>
-<script src="js/terrain3d.js?v=5"></script>
+<script src="js/places.js?v=6"></script>
+<script src="js/router.js?v=6"></script>
+<script src="js/addons.js?v=6"></script>
+<script src="js/layers.js?v=6"></script>
+<script src="js/bridges.js?v=6"></script>
+<script src="js/terrain3d.js?v=6"></script>
 <script src="js/water-fallback.js"></script>
-<script src="js/waterlink.js?v=5"></script>
-<script src="js/urban.js?v=5"></script>
-<script src="js/share.js?v=5"></script>
-<script src="js/auto-update.js?v=5"></script>
+<script src="js/waterlink.js?v=6"></script>
+<script src="js/urban.js?v=6"></script>
+<script src="js/share.js?v=6"></script>
+<script src="js/auto-update.js?v=6"></script>
 </body></html>

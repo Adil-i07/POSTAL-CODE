@@ -44,15 +44,10 @@ function build(){const roads=PL.filter(p=>p.kind==='road'&&p.pts&&p.pts.length>1
 function all(){const s=PL.length+':'+(typeof lastChg!=='undefined'?lastChg:0)+':'+Object.keys(DR).length+JSON.stringify(DR);if(s!==sig){sig=s;try{LST=build()}catch(_){LST=[]}}return LST}
 const active=()=>all().filter(b=>!b.off);
 const skipFor=rid=>active().filter(b=>b.rid===rid).map(b=>[b.s0,b.s1]);
-window.BR={pts:pathPts,list:active,all,skip:skipFor,open:key=>openView(key,false),openList:()=>openView(null,true),find:key=>all().find(b=>b.key===key),draft:DR};
+window.BR={sel:()=>BV?sel:null,pts:pathPts,list:active,all,skip:skipFor,open:key=>openView(key,false),openList:()=>openView(null,true),find:key=>all().find(b=>b.key===key),draft:DR};
 /* ---------- 2D bridge overlay ---------- */
-let g2=null;
-function draw2D(){if(!g2||!g2.parentNode){g2=document.createElementNS('http://www.w3.org/2000/svg','g');g2.id='brg';g2.setAttribute('pointer-events','none');const pl=svg.querySelector('#pl');pl&&pl.parentNode?pl.parentNode.insertBefore(g2,pl.nextSibling):svg.appendChild(g2)}
- const s=sc(),W=vb.w,zf=Math.min(2.6,Math.max(1,Math.pow(1380/W,.35)));let h='';
- if(W<2400)active().forEach(b=>{const t=RT[b.rrt]||RT.local;if(W>t.vw)return;const w=t.w*zf/s,D='M'+b.deck.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
-  h+=`<path d="${D}" fill="none" stroke="#f3f4f6" stroke-width="${w+1/s}" stroke-linecap="butt"/><path d="${D}" fill="none" stroke="${t.c}" stroke-width="${w*.7}" stroke-linecap="butt"/>`});
- g2.innerHTML=h}
-const _dp=drawPl;drawPl=function(){const full=PL;if(PL.some(p=>p.br===2))PL=PL.filter(p=>p.br!==2);try{_dp.apply(this,arguments)}finally{PL=full}try{draw2D()}catch(_){}};
+const _dp=drawPl;drawPl=function(){const full=PL;if(PL.some(p=>p.br===2))PL=PL.filter(p=>p.br!==2);try{_dp.apply(this,arguments)}finally{PL=full}};
+let hiSeen='';const _pnH=panel;panel=function(){const r=_pnH.apply(this,arguments),k=(FORM&&FORM.p&&FORM.p.id||'')+'|'+(BV&&sel||'');if(k!==hiSeen){hiSeen=k;try{drawPl()}catch(_){}}return r};
 /* ---------- sheet view ---------- */
 const BD=$('#body'),SR=$('#srow-bridge');let BV=false,sel=null,listMode=false,q='',msg='';
 const canEdit=()=>!!(typeof ED!=='undefined'&&ED.auth);

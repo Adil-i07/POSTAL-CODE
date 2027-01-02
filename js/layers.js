@@ -1,7 +1,7 @@
 /* ================= Layers · เลเยอร์ (toggle · create · share · Add-ons) ================= */
 (function(){
 /* ---------- Icons ---------- */
-const IC={
+const IC={bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-7h6l2 7M10 9l3 7H6M14 6h3"/>',
  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
  road:'<path d="M7 3 4 21M17 3l3 18M12 4v3M12 10.5v3M12 17v3"/>',
  water:'<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
@@ -121,6 +121,9 @@ function allSet(on){
  LY.lab=true;LY.c.forEach(l=>l.on=on?1:0);if(on)LY.solo='';fin()}
 
 /* ---------- Sidebar / bottom-sheet view ---------- */
+function bikeLegend(){let d=$('#bklg');if(!d){d=document.createElement('div');d.id='bklg';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:5;background:#fff;color:#222;border:1px solid #ccc;border-radius:8px;padding:6px 10px;font-size:12px;white-space:nowrap;pointer-events:none';document.body.appendChild(d)}
+ d.hidden=!window.BIKEV;const k=c=>`<i style="display:inline-block;width:18px;height:8px;margin:0 4px 0 8px;background:${c}"></i>`;
+ d.innerHTML='รถทีบ:'+k('#12a150')+'ปลอดภัยทั้งถนน'+k('linear-gradient(#12a150 30%,#d5d9de 30% 70%,#12a150 70%)')+'เลนขวา'+k('#c3c8cf')+'ไม่ได้กำหนด'}
 const B=$('#lyb'),SR=$('#srow-layers'),BD=$('#body');
 let LYV=false,SQ='';
 const gdef=()=>[
@@ -145,7 +148,7 @@ const gsw=(id,en,th)=>`<div class="lygh2"><div class="lyt2"><b>${en}</b><small>$
 function title(){const h=SR&&SR.querySelector('h2');if(h)h.innerHTML=LYS==='more'?'เพิ่มเติม':'เลเยอร์'}
 function render(){if(!LYV)return;title();
  const[cnt,sg]=sigOf();lastSig=sg;
- if(LYS==='main'){BD.innerHTML=`<div class="lyw"><div class="lytiles">${tile('tile:terrain','mountain','ภูมิประเทศ',(window.trIsOn&&window.trIsOn())?'เปิด':'ปิด',!!(window.trIsOn&&window.trIsOn()),false)}${tile('tile:urban','pin','ผังเมือง',(window.upIsOn&&window.upIsOn())?'เปิด':'ปิด',!!(window.upIsOn&&window.upIsOn()),false)}${tile('tile:transit','train','ขนส่ง','fataekts',isOn('tr'),false)}${tile('tile:more','more','เพิ่มเติม','Data',false,false)}</div><p class="lynote">ผังเมืองปัจจุบัน: โซนการใช้ที่ดิน ความหนาแน่น เสี่ยงน้ำท่วม และการไหลของน้ำ</p></div>`;return}
+ if(LYS==='main'){BD.innerHTML=`<div class="lyw"><div class="lytiles">${tile('tile:bike','bike','รถทีบ',window.BIKEV?'เปิด':'ปิด',!!window.BIKEV,false)}${tile('tile:terrain','mountain','ภูมิประเทศ',(window.trIsOn&&window.trIsOn())?'เปิด':'ปิด',!!(window.trIsOn&&window.trIsOn()),false)}${tile('tile:urban','pin','ผังเมือง',(window.upIsOn&&window.upIsOn())?'เปิด':'ปิด',!!(window.upIsOn&&window.upIsOn()),false)}${tile('tile:transit','train','ขนส่ง','fataekts',isOn('tr'),false)}${tile('tile:more','more','เพิ่มเติม','Data',false,false)}</div><p class="lynote">ผังเมืองปัจจุบัน: โซนการใช้ที่ดิน ความหนาแน่น เสี่ยงน้ำท่วม และการไหลของน้ำ</p></div>`;return}
  const solo=LY.solo?LY.c.find(l=>l.i===LY.solo):null;
  let h='<div class="lyw">';
  if(solo)h+=`<div class="lysolo"><span>Isolated: <b>${esc(solo.n)}</b></span><button class="lyb2 a" data-lya="unsolo">ล้าง</button></div>`;
@@ -189,7 +192,7 @@ BD.addEventListener('input',e=>{if(e.target.id==='ly-s'){SQ=e.target.value;rende
 function addApi(){const i=BD.querySelector('#ly-api'),val=i?i.value.trim():'';if(!val)return;if(ADDONS.customApis.includes(val)){toast('มี API นี้อยู่แล้ว');return}
  ADDONS.customApis.push(val);saveAo();render();toast('เพิ่ม API เรียบร้อยแล้ว');if(ADDONS.mapPlaces&&typeof pull==='function')pull()}
 BD.addEventListener('click',e=>{if(!e.target.closest('.lyw'))return;const b=e.target.closest('[data-lya]');if(!b)return;const[a,v]=b.dataset.lya.split(':');
- if(a==='tile'){if(v==='terrain'){if(window.trToggle)window.trToggle();render()}else if(v==='urban'){closeView();if(window.upToggle)window.upToggle()}else if(v==='transit')toggle('tr',!isOn('tr'));else if(v==='more'){LYS='more';render()}}
+ if(a==='tile'){if(v==='bike'){window.BIKEV=!window.BIKEV;bikeLegend();drawPl();render()}else if(v==='terrain'){if(window.trToggle)window.trToggle();render()}else if(v==='urban'){closeView();if(window.upToggle)window.upToggle()}else if(v==='transit')toggle('tr',!isOn('tr'));else if(v==='more'){LYS='more';render()}}
  else if(a==='medit'){closeView();if(window.meOpen)window.meOpen()}
  else if(a==='fold'){LY.fold[v]=!LY.fold[v];lsv();render()}
  else if(a==='gset'){const ids=gids(v),on=!ids.some(isOn);setMany(ids,on)}
